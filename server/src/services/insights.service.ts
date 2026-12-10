@@ -25,7 +25,7 @@ function getChatModel() {
       baseURL: env.OPENROUTER_BASE_URL,
       defaultHeaders: {
         "HTTP-Referer": env.CLIENT_URL,
-        "X-Title": "DocuMind AI",
+        "X-Title": "Anchova AI",
       },
     },
   });
@@ -77,7 +77,7 @@ function normalizeStructured(raw: unknown): StructuredInsights {
 
 /**
  * Executive summary + starter questions + structured “contract radar”
- * (parties / deadlines / obligations / risks) — the ChatGPT paste workflow misses this.
+ * (parties / deadlines / obligations / risks) — the open AI chat paste workflow misses this.
  */
 export async function generateDocumentInsights(
   documentId: string,

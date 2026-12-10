@@ -1,6 +1,6 @@
 -- 00001 — Bootstrap SchemaVersion audit table + CheckSchemaVersion gate
 -- Author: ameenpa05@gmail.com
--- Reason: Introduce append-only schema versioning for DocuMind AI
+-- Reason: Introduce append-only schema versioning for Anchova AI
 
 -- First script: no CheckSchemaVersion yet (table does not exist).
 -- apply-schema.js allows 00001 without a prior SchemaVersion row.
@@ -34,7 +34,7 @@ INSERT INTO "SchemaVersion" (version, author, reason)
 VALUES (
   1,
   'ameenpa05@gmail.com',
-  'https://github.com/AmeenPashaA/documind-ai — bootstrap SchemaVersion + CheckSchemaVersion'
+  'https://github.com/AmeenPashaA/anchova-ai — bootstrap SchemaVersion + CheckSchemaVersion'
 );
 
 COMMIT;

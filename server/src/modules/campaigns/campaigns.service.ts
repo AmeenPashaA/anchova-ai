@@ -272,7 +272,7 @@ export async function generateSectionImage(
 export async function previewCampaign(userId: string, id: string) {
   const campaign = await getOwnedCampaign(userId, id);
   const brand = campaign.brandKit || {
-    brandName: "DocuMind",
+    brandName: "Anchova",
     tagline: "Private document intelligence",
     logoUrl: null,
     primaryColor: "#0F766E",

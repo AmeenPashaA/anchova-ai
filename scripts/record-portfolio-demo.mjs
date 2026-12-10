@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * DocuMind portfolio walkthrough — explain first, then drive each module.
+ * Anchova portfolio walkthrough — explain first, then drive each module.
  * Male voice: Edge TTS en-US-ChristopherNeural
  *
- *   npm run portfolio:video              # 1920×1080 → documind-walkthrough.mp4
- *   npm run portfolio:video:1440         # 1440×900  → documind-walkthrough-1440x900.mp4
+ *   npm run portfolio:video              # 1920×1080 → anchova-walkthrough.mp4
+ *   npm run portfolio:video:1440         # 1440×900  → anchova-walkthrough-1440x900.mp4
  *
  * Env: VIEWPORT_W VIEWPORT_H OUT_NAME WORK_DIR DEMO_VOICE PORTFOLIO_URL
  */
@@ -23,7 +23,7 @@ const FFPROBE = path.join(TOOLS, "ffmpeg", "ffprobe");
 const EDGE_TTS = path.join(TOOLS, "tts-venv", "bin", "edge-tts");
 const VOICE = process.env.DEMO_VOICE || "en-US-ChristopherNeural";
 const BASE = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
-const DEMO = { email: "demo@documind.local", password: "DemoPass123!" };
+const DEMO = { email: "demo@anchova.local", password: "DemoPass123!" };
 const CHROME =
   process.env.CHROME_PATH ||
   ["/usr/bin/google-chrome", "/usr/bin/chromium-browser"].find((p) => fs.existsSync(p));
@@ -32,7 +32,7 @@ const VW = Number(process.env.VIEWPORT_W || 1920);
 const VH = Number(process.env.VIEWPORT_H || 1080);
 const OUT_DIR = path.join(ROOT, "portfolio", "video");
 const WORK = path.join(OUT_DIR, process.env.WORK_DIR || "_work");
-const FINAL = path.join(OUT_DIR, process.env.OUT_NAME || "documind-walkthrough.mp4");
+const FINAL = path.join(OUT_DIR, process.env.OUT_NAME || "anchova-walkthrough.mp4");
 
 function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
@@ -123,9 +123,9 @@ const SECTIONS = [
   // ─── EXPLAIN ─────────────────────────────────────────────
   {
     id: "01-explain-hook",
-    text: `Welcome. Before I click through the product, I will explain what DocuMind AI is, who it is for, and why I built it this way.
+    text: `Welcome. Before I click through the product, I will explain what Anchova AI is, who it is for, and why I built it this way.
 
-Most teams reach for ChatGPT or Grok when a document question appears. Those tools are strong at open-world brainstorming. They are weaker when you are paid to be correct about a specific contract, handbook, or policy — and you need provenance you can defend.`,
+Most teams reach for open AI chats or other open agents when a document question appears. Those tools are strong at open-world brainstorming. They are weaker when you are paid to be correct about a specific contract, handbook, or policy — and you need provenance you can defend.`,
     async play(page) {
       await goto(page, "/");
       await page.evaluate(() => window.scrollTo(0, 0));
@@ -136,7 +136,7 @@ Most teams reach for ChatGPT or Grok when a document question appears. Those too
     id: "02-explain-problem",
     text: `The failure mode is familiar. You paste a PDF into a general chatbot. The answer sounds fluent. Later you discover a clause was invented, a date was rounded, or a refund window came from training data — not from your file.
 
-DocuMind is built for the opposite job: private document intelligence. Your PDFs stay yours. Answers must be grounded in retrieved chunks. If the evidence is weak, the system should refuse instead of guessing. That refusal is part of the product promise.`,
+Anchova is built for the opposite job: private document intelligence. Your PDFs stay yours. Answers must be grounded in retrieved chunks. If the evidence is weak, the system should refuse instead of guessing. That refusal is part of the product promise.`,
     async play(page) {
       await softScroll(page, 280);
       await hold(page, 4);
@@ -144,7 +144,7 @@ DocuMind is built for the opposite job: private document intelligence. Your PDFs
   },
   {
     id: "03-explain-what",
-    text: `In one sentence: DocuMind is a full-stack R A G workspace — retrieval augmented generation — for private PDFs.
+    text: `In one sentence: Anchova is a full-stack R A G workspace — retrieval augmented generation — for private PDFs.
 
 You upload contracts and policies. The system extracts text, chunks it, embeds it, and stores vectors in local PostgreSQL with pgvector. Then you ask questions and get citations and confidence.
 
@@ -174,9 +174,9 @@ When you ask a question, we embed the question, run similarity search, apply a g
   },
   {
     id: "05-explain-positioning",
-    text: `Positioning against ChatGPT and Grok is intentional.
+    text: `Positioning against open AI chats and other open agents is intentional.
 
-They win on open-world trivia and creative chat. DocuMind wins on private proof: own the corpus, ground every answer, then ship that proof into diligence and outreach.
+They win on open-world trivia and creative chat. Anchova wins on private proof: own the corpus, ground every answer, then ship that proof into diligence and outreach.
 
 Credits keep the demo honest. Basic starts with three AI credits. Premium includes fifteen. Ingest, chat, playbooks, compose, and semantic search consume credits. Ordinary CRUD stays free. That is how a portfolio demo can still feel like a real product.`,
     async play(page) {
@@ -203,7 +203,7 @@ Credits keep the demo honest. Basic starts with three AI credits. Premium includ
   // ─── WALKTHROUGH ─────────────────────────────────────────
   {
     id: "07-login",
-    text: `Signing in as the demo user — demo at documind dot local. After login we enter the authenticated shell: home, library, search, playbooks, compare, campaigns, and a More menu for the rest of the workspace.`,
+    text: `Signing in as the demo user — demo at anchova dot local. After login we enter the authenticated shell: home, library, search, playbooks, compare, campaigns, and a More menu for the rest of the workspace.`,
     async play(page) {
       await login(page);
     },
@@ -252,7 +252,7 @@ That is the payoff of the pipeline: not only searchable text, but a brief of wha
   },
   {
     id: "11-chat",
-    text: `Grounded chat is the core loop. Select a ready PDF and ask something precise — refund window, termination notice, breach notification. DocuMind retrieves similar chunks, gates weak hits, then answers with citations and confidence.
+    text: `Grounded chat is the core loop. Select a ready PDF and ask something precise — refund window, termination notice, breach notification. Anchova retrieves similar chunks, gates weak hits, then answers with citations and confidence.
 
 If the document does not support the claim, Strict mode should refuse. That is how you stay honest with stakeholders.`,
     async play(page) {
@@ -352,7 +352,7 @@ Compose with R A G fills the sections from the PDF. Preview and send always writ
 
 Activity is the audit trail. Profile holds workspace identity.
 
-That completes the detailed walkthrough. DocuMind AI: private R A G on PostgreSQL and pgvector, grounded answers, diligence tools, and document-backed campaigns — a full-stack portfolio product, not a thin chat wrapper.
+That completes the detailed walkthrough. Anchova AI: private R A G on PostgreSQL and pgvector, grounded answers, diligence tools, and document-backed campaigns — a full-stack portfolio product, not a thin chat wrapper.
 
 Thanks for watching.`,
     async play(page) {

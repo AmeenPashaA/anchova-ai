@@ -26,9 +26,9 @@ flowchart TD
 | Concern | Implementation |
 |---------|----------------|
 | Errors | `AppError` + `errorHandler` (no stack leak in prod) |
-| Logs | `utils/logger.ts` → `logs/documind-YYYY-MM-DD.log` |
+| Logs | `utils/logger.ts` → `logs/anchova-YYYY-MM-DD.log` |
 | Schema | `sqlScripts/` + `"SchemaVersion"` (current **7**) |
-| Backups | `npm run db:backup` → `dbBackups/documind-<stamp>.sql` |
+| Backups | `npm run db:backup` → `dbBackups/anchova-<stamp>.sql` |
 | Demo user | `npm run seed:demo` — see `DEMO-CREDENTIALS.md` |
 
 ## Module map

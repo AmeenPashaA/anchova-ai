@@ -1,6 +1,6 @@
 # High-level code patterns
 
-DocuMind follows a strict module layout so the repo stays interview-explainable.
+Anchova follows a strict module layout so the repo stays interview-explainable.
 
 ## Backend (`server/src`)
 
@@ -23,7 +23,7 @@ config/            → env, prisma, swagger
 2. Every mutating/query body uses Zod via `validate(schema)`.  
 3. Failures throw `AppError` (expected) or are logged then wrapped.  
 4. Clients never receive stack traces in production (`errorHandler`).  
-5. Prefer `logger` over `console.*` — writes `logs/documind-YYYY-MM-DD.log`.  
+5. Prefer `logger` over `console.*` — writes `logs/anchova-YYYY-MM-DD.log`.  
 6. Schema changes: `sqlScripts/NNNNN.sql` + `schema.prisma` + `npm run db:apply`.
 
 ## Frontend (`client/src`)

@@ -39,7 +39,7 @@ export function createApp() {
 
   app.get("/", (_req, res) => {
     res.json({
-      name: "DocuMind AI API",
+      name: "Anchova AI API",
       version: "1.2.0",
       docs: "/api/docs",
       health: "/api/health",

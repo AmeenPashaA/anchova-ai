@@ -1,9 +1,9 @@
 ---
-description: DocuMind AI project conventions
+description: Anchova AI project conventions
 alwaysApply: true
 ---
 
-# DocuMind conventions
+# Anchova conventions
 
 - Keep feature modules: routes → controller → service → schema.
 - Use OpenRouter only for LLM/embeddings (not direct OpenAI keys).
@@ -11,8 +11,8 @@ alwaysApply: true
 - Docs should match the installed major version (`pg_lsclusters`); prefer “PostgreSQL + pgvector” over hardcoding 16.
 - Schema: numbered `sqlScripts/` + `"SchemaVersion"`; apply with `npm run db:apply`. Keep `schema.prisma` in the same change. No ad-hoc server ALTERs.
 - Never commit `.env`, credentials, or files under `uploads/`.
-- UI brand: use `client/src/brand` (`tokens.ts`, `<BrandTokens />`, `<DocuMindLogo />`). No hardcoded hex in features. See `docs/BRAND.md`.
-- When changing API/schema/behavior, update Swagger, `docs/`, and README in the same change (keep positioning vs ChatGPT/Grok accurate).
+- UI brand: use `client/src/brand` (`tokens.ts`, `<BrandTokens />`, `<AnchovaLogo />`). No hardcoded hex in features. See `docs/BRAND.md`.
+- When changing API/schema/behavior, update Swagger, `docs/`, and README in the same change (keep positioning vs open AI chats / other open agents accurate).
 - Prefer `logger` over `console.*`; backups via `npm run db:backup`; demo user via `npm run seed:demo`.
 - Follow `docs/CODE-PATTERNS.md` (routes → controller → service → schema).
 - Follow `docs/UI-CONVENTIONS.md`: short primary nav + More menu; Lucide on eyebrows/actions/empty states; quiet toasts (milestones/errors only); confirms only for destructive actions; wire UI CRUD when the API supports it.

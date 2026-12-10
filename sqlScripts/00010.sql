@@ -26,7 +26,7 @@ INSERT INTO "SchemaVersion" (version, author, reason)
 VALUES (
   10,
   'ameenpa05@gmail.com',
-  'https://github.com/AmeenPashaA/documind-ai — operator admin User.role + disabledAt'
+  'https://github.com/AmeenPashaA/anchova-ai — operator admin User.role + disabledAt'
 );
 
 COMMIT;

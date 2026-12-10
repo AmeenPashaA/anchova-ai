@@ -21,7 +21,7 @@ type Props = {
 };
 
 /** Geometric mark: folio + insight node (document intelligence). */
-export function DocuMindMark({
+export function AnchovaMark({
   size = 40,
   className,
   title = brand.product,
@@ -65,7 +65,7 @@ export function DocuMindMark({
   );
 }
 
-export function DocuMindLogo({
+export function AnchovaLogo({
   variant = "lockup",
   size = "md",
   to = "/",
@@ -74,7 +74,7 @@ export function DocuMindLogo({
 }: Props) {
   const s = sizeMap[size];
 
-  const mark = <DocuMindMark size={s.mark} />;
+  const mark = <AnchovaMark size={s.mark} />;
 
   const wordmark = (
     <span className="leading-tight">

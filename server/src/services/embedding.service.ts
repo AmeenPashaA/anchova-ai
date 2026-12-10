@@ -13,7 +13,7 @@ function getEmbeddings() {
         baseURL: env.OPENROUTER_BASE_URL,
         defaultHeaders: {
           "HTTP-Referer": env.CLIENT_URL,
-          "X-Title": "DocuMind AI",
+          "X-Title": "Anchova AI",
         },
       },
     });

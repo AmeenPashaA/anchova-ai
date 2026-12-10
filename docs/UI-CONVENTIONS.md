@@ -1,6 +1,6 @@
 # UI conventions
 
-Rules for DocuMind client work. Agents and humans should follow these going forward.
+Rules for Anchova client work. Agents and humans should follow these going forward.
 
 ## Icons (Lucide)
 

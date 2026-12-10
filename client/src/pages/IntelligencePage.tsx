@@ -70,7 +70,7 @@ export function IntelligencePage() {
         <h1 className="font-display text-4xl font-700 tracking-tight text-ink-950">Intelligence</h1>
         <p className="mt-2 text-sm text-ink-700/75">
           Parties, obligations, risks, deadlines, and red flags aggregated from your READY PDFs —
-          diligence context ChatGPT cannot keep private or proven.
+          diligence context open AI chats cannot keep private or proven.
         </p>
       </div>
 
@@ -86,31 +86,31 @@ export function IntelligencePage() {
                 key: "deadlines",
                 label: "Deadlines",
                 value: hub.deadlines.length,
-                color: "var(--dm-tide-500)",
+                color: "var(--av-tide-500)",
               },
               {
                 key: "obligations",
                 label: "Obligations",
                 value: hub.obligations.length,
-                color: "var(--dm-tide-300)",
+                color: "var(--av-tide-300)",
               },
               {
                 key: "risks",
                 label: "Risks",
                 value: hub.risks.length,
-                color: "var(--dm-ember-500)",
+                color: "var(--av-ember-500)",
               },
               {
                 key: "parties",
                 label: "Parties",
                 value: hub.parties.length,
-                color: "var(--dm-ink-700)",
+                color: "var(--av-ink-700)",
               },
               {
                 key: "flags",
                 label: "Red flags",
                 value: hub.redFlags.length,
-                color: "var(--dm-danger)",
+                color: "var(--av-danger)",
               },
             ]}
             centerValue={String(
@@ -124,11 +124,11 @@ export function IntelligencePage() {
           />
           <ul className="grid w-full flex-1 grid-cols-2 gap-2 text-sm sm:grid-cols-3">
             {[
-              ["Deadlines", hub.deadlines.length, "var(--dm-tide-500)"],
-              ["Obligations", hub.obligations.length, "var(--dm-tide-300)"],
-              ["Risks", hub.risks.length, "var(--dm-ember-500)"],
-              ["Parties", hub.parties.length, "var(--dm-ink-700)"],
-              ["Red flags", hub.redFlags.length, "var(--dm-danger)"],
+              ["Deadlines", hub.deadlines.length, "var(--av-tide-500)"],
+              ["Obligations", hub.obligations.length, "var(--av-tide-300)"],
+              ["Risks", hub.risks.length, "var(--av-ember-500)"],
+              ["Parties", hub.parties.length, "var(--av-ink-700)"],
+              ["Red flags", hub.redFlags.length, "var(--av-danger)"],
             ].map(([label, count, color]) => (
               <li
                 key={String(label)}

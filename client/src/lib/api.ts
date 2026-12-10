@@ -2,7 +2,7 @@ import axios from "axios";
 import { ApiError } from "./errors";
 import { notifyError } from "./feedback";
 
-const TOKEN_KEY = "documind_token";
+const TOKEN_KEY = "anchova_token";
 let lastCreditsToastAt = 0;
 
 const api = axios.create({

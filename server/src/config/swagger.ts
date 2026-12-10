@@ -5,7 +5,7 @@ export const swaggerSpec = swaggerJsdoc({
   definition: {
     openapi: "3.0.3",
     info: {
-      title: "DocuMind AI API",
+      title: "Anchova AI API",
       version: "1.0.0",
       description:
         "Private document RAG API — JWT auth, PDF ingest, grounded streaming Q&A with citations/confidence, structured insights, and two-document compare via OpenRouter + pgvector.",

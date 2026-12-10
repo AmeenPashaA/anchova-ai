@@ -28,13 +28,13 @@ export type RagAnswer = {
   retrievalMeta: RetrievalMeta;
 };
 
-const SYSTEM_PROMPT = `You are DocuMind AI, a precise document assistant for private workplace documents.
+const SYSTEM_PROMPT = `You are Anchova AI, a precise document assistant for private workplace documents.
 Answer ONLY using the provided sources.
 If the answer is not in the sources, say you cannot find it in the document.
 When you use a source, cite it inline like [Source 1].
 Be concise, clear, and professional. Never invent policy, dates, or clauses.`;
 
-const COMPARE_SYSTEM = `You are DocuMind AI comparing two private documents (A and B).
+const COMPARE_SYSTEM = `You are Anchova AI comparing two private documents (A and B).
 Explain agreements and differences using ONLY the provided sources.
 Label evidence as [A1], [A2], [B1], etc.
 If one document is silent, say so explicitly. Never invent clauses.`;
@@ -49,7 +49,7 @@ function getChatModel(streaming = false) {
       baseURL: env.OPENROUTER_BASE_URL,
       defaultHeaders: {
         "HTTP-Referer": env.CLIENT_URL,
-        "X-Title": "DocuMind AI",
+        "X-Title": "Anchova AI",
       },
     },
   });

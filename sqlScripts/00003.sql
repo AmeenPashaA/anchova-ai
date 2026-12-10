@@ -25,7 +25,7 @@ INSERT INTO "SchemaVersion" (version, author, reason)
 VALUES (
   3,
   'ameenpa05@gmail.com',
-  'https://github.com/AmeenPashaA/documind-ai — document summary/suggestions + answer feedback'
+  'https://github.com/AmeenPashaA/anchova-ai — document summary/suggestions + answer feedback'
 );
 
 COMMIT;

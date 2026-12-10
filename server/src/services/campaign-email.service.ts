@@ -9,7 +9,7 @@ export type SendResult = {
 };
 
 function fromAddress() {
-  return env.CAMPAIGN_FROM_EMAIL || "campaigns@documind.local";
+  return env.CAMPAIGN_FROM_EMAIL || "campaigns@anchova.local";
 }
 
 async function sendViaResend(input: {

@@ -7,6 +7,6 @@ import { cssVariablesBlock } from "./tokens";
  */
 export function BrandTokens() {
   return (
-    <style id="documind-brand-tokens">{`:root {\n${cssVariablesBlock()}\n}`}</style>
+    <style id="anchova-brand-tokens">{`:root {\n${cssVariablesBlock()}\n}`}</style>
   );
 }

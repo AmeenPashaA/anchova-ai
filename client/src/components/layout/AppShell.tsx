@@ -114,7 +114,7 @@ export function AppShell() {
   function onLogout() {
     logout();
     try {
-      sessionStorage.removeItem("documind_welcomed");
+      sessionStorage.removeItem("anchova_welcomed");
     } catch {
       // ignore
     }
@@ -243,7 +243,7 @@ export function AppShell() {
       <footer className="mx-auto max-w-6xl px-4 pb-10 text-center text-xs text-ink-700/50 sm:px-6">
         Private RAG · diligence · grounded campaigns ·{" "}
         <Link to="/" className="link-quiet">
-          DocuMind AI
+          Anchova AI
         </Link>
       </footer>
     </div>

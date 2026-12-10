@@ -58,9 +58,9 @@ const secondaryLinks = [
 ] as const;
 
 const toneColor: Record<string, string> = {
-  tide: "var(--dm-tide-500)",
-  ember: "var(--dm-ember-500)",
-  danger: "var(--dm-danger)",
+  tide: "var(--av-tide-500)",
+  ember: "var(--av-ember-500)",
+  danger: "var(--av-danger)",
 };
 
 function StatusPill({ status }: { status: string }) {
@@ -121,7 +121,7 @@ export function DashboardPage() {
     key: s.key,
     label: s.label,
     value: s.value,
-    color: toneColor[s.tone] || "var(--dm-tide-500)",
+    color: toneColor[s.tone] || "var(--av-tide-500)",
   }));
   const weekTotal = (data?.activitySeries || []).reduce((n, d) => n + d.count, 0);
   const emptyCorpus = docs === 0;
@@ -154,7 +154,7 @@ export function DashboardPage() {
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-foam-100/75 sm:text-base">
               {emptyCorpus
-                ? "Upload your first PDF — DocuMind indexes, embeds, and grounds every answer in your private corpus."
+                ? "Upload your first PDF — Anchova indexes, embeds, and grounds every answer in your private corpus."
                 : "Private RAG ready. Ask, run playbooks, or ship grounded campaigns from documents you own."}
             </p>
             <div className="mt-6 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">

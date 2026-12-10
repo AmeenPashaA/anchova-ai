@@ -50,7 +50,7 @@ export function DonutChart({
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="color-mix(in srgb, var(--dm-ink-800) 12%, transparent)"
+          stroke="color-mix(in srgb, var(--av-ink-800) 12%, transparent)"
           strokeWidth={thickness}
         />
         {sum > 0

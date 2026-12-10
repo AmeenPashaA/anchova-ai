@@ -29,7 +29,7 @@ function svgPlaceholder(prompt: string, primary = "#0F766E", accent = "#EA580C")
   <rect x="80" y="120" width="480" height="14" rx="7" fill="${primary}" opacity="0.55"/>
   <rect x="80" y="160" width="360" height="14" rx="7" fill="${accent}" opacity="0.45"/>
   <text x="80" y="280" font-family="Georgia, serif" font-size="42" fill="#0F172A">${safe}</text>
-  <text x="80" y="560" font-family="system-ui,sans-serif" font-size="22" fill="#334155">DocuMind Campaign Visual</text>
+  <text x="80" y="560" font-family="system-ui,sans-serif" font-size="22" fill="#334155">Anchova Campaign Visual</text>
 </svg>`;
 }
 
@@ -44,7 +44,7 @@ async function tryOpenRouterImage(prompt: string): Promise<Buffer | null> {
         Authorization: `Bearer ${env.OPENROUTER_API_KEY}`,
         "Content-Type": "application/json",
         "HTTP-Referer": env.CLIENT_URL,
-        "X-Title": "DocuMind AI Campaigns",
+        "X-Title": "Anchova AI Campaigns",
       },
       body: JSON.stringify({
         model,

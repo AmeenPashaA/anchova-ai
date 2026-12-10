@@ -120,7 +120,7 @@ INSERT INTO "SchemaVersion" (version, author, reason)
 VALUES (
   7,
   'ameenpa05@gmail.com',
-  'https://github.com/AmeenPashaA/documind-ai — grounded campaigns brand kit, recipients, compose, send logs'
+  'https://github.com/AmeenPashaA/anchova-ai — grounded campaigns brand kit, recipients, compose, send logs'
 );
 
 COMMIT;

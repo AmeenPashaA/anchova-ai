@@ -12,7 +12,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const OUT = path.join(ROOT, "portfolio", "screenshots");
 const BASE = process.env.PORTFOLIO_URL || "http://127.0.0.1:5173";
-const DEMO = { email: "demo@documind.local", password: "DemoPass123!" };
+const DEMO = { email: "demo@anchova.local", password: "DemoPass123!" };
 const W = 1440;
 const H = 900;
 const CHROME =
@@ -82,7 +82,7 @@ async function main() {
       document.getElementById("why")?.scrollIntoView({ block: "start" }),
     );
     await new Promise((r) => setTimeout(r, 500));
-    await shot(page, "landing/03-why-documind.png");
+    await shot(page, "landing/03-why-anchova.png");
 
     // —— App (9) ——
     await login(page);

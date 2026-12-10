@@ -159,7 +159,7 @@ export function PlaybooksPage() {
         <h1 className="font-display text-4xl font-700 tracking-tight text-ink-950">Playbooks</h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-700/75">
           Run Legal / HR / Finance / Security checklists against a private PDF with grounded RAG
-          answers — structured diligence ChatGPT can&apos;t prove from your corpus.
+          answers — structured diligence other open agents can&apos;t prove from your corpus.
         </p>
       </div>
 

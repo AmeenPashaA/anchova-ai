@@ -4,7 +4,7 @@
 
 | Field | Value |
 |-------|--------|
-| Email | `demo@documind.local` |
+| Email | `demo@anchova.local` |
 | Password | `DemoPass123!` |
 | Name | Avery Cole (after `seed:demo-data`) |
 

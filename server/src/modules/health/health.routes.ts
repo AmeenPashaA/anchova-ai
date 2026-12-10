@@ -22,7 +22,7 @@ router.get("/", async (_req, res) => {
   res.status(database === "up" ? 200 : 503).json({
     success: database === "up",
     data: {
-      service: "documind-api",
+      service: "anchova-api",
       database,
       timestamp: new Date().toISOString(),
     },

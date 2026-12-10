@@ -21,7 +21,7 @@ function dayFile() {
   const y = d.getUTCFullYear();
   const m = String(d.getUTCMonth() + 1).padStart(2, "0");
   const day = String(d.getUTCDate()).padStart(2, "0");
-  return path.join(logsDir, `documind-${y}-${m}-${day}.log`);
+  return path.join(logsDir, `anchova-${y}-${m}-${day}.log`);
 }
 
 function serialize(meta?: unknown): string {

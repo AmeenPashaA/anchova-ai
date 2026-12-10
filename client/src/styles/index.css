@@ -4,37 +4,37 @@
 
 /* Fallbacks before React mounts <BrandTokens /> — keep in sync with src/brand/tokens.ts */
 :root {
-  --dm-ink-950: #07111a;
-  --dm-ink-900: #0b1a24;
-  --dm-ink-800: #123041;
-  --dm-ink-700: #1a4156;
-  --dm-ink-600: #24556e;
-  --dm-foam-50: #f4fafb;
-  --dm-foam-100: #e7f4f6;
-  --dm-foam-200: #cfe8ec;
-  --dm-foam-300: #a9d5db;
-  --dm-tide-300: #5ec8c4;
-  --dm-tide-400: #2db5ae;
-  --dm-tide-500: #0f948c;
-  --dm-tide-600: #0c7a74;
-  --dm-tide-700: #0a5f5b;
-  --dm-ember-300: #f0b87a;
-  --dm-ember-400: #e8a25b;
-  --dm-ember-500: #d9893a;
-  --dm-ember-600: #b86e28;
-  --dm-danger: #c44536;
-  --dm-danger-soft: #fcecec;
-  --dm-success: #0f948c;
-  --dm-success-soft: #e6f6f5;
-  --dm-warning: #d9893a;
-  --dm-warning-soft: #fff4e8;
-  --dm-font-display: "Syne", sans-serif;
-  --dm-font-sans: "DM Sans", sans-serif;
-  --dm-shadow-soft: 0 20px 60px -30px rgba(7, 17, 26, 0.45);
-  --dm-shadow-glow: 0 0 0 1px rgba(15, 148, 140, 0.25), 0 18px 40px -24px rgba(15, 148, 140, 0.55);
-  --dm-radius-md: 0.75rem;
-  --dm-radius-xl: 1.25rem;
-  --dm-radius-2xl: 1.5rem;
+  --av-ink-950: #07111a;
+  --av-ink-900: #0b1a24;
+  --av-ink-800: #123041;
+  --av-ink-700: #1a4156;
+  --av-ink-600: #24556e;
+  --av-foam-50: #f4fafb;
+  --av-foam-100: #e7f4f6;
+  --av-foam-200: #cfe8ec;
+  --av-foam-300: #a9d5db;
+  --av-tide-300: #5ec8c4;
+  --av-tide-400: #2db5ae;
+  --av-tide-500: #0f948c;
+  --av-tide-600: #0c7a74;
+  --av-tide-700: #0a5f5b;
+  --av-ember-300: #f0b87a;
+  --av-ember-400: #e8a25b;
+  --av-ember-500: #d9893a;
+  --av-ember-600: #b86e28;
+  --av-danger: #c44536;
+  --av-danger-soft: #fcecec;
+  --av-success: #0f948c;
+  --av-success-soft: #e6f6f5;
+  --av-warning: #d9893a;
+  --av-warning-soft: #fff4e8;
+  --av-font-display: "Syne", sans-serif;
+  --av-font-sans: "DM Sans", sans-serif;
+  --av-shadow-soft: 0 20px 60px -30px rgba(7, 17, 26, 0.45);
+  --av-shadow-glow: 0 0 0 1px rgba(15, 148, 140, 0.25), 0 18px 40px -24px rgba(15, 148, 140, 0.55);
+  --av-radius-md: 0.75rem;
+  --av-radius-xl: 1.25rem;
+  --av-radius-2xl: 1.5rem;
 }
 
 @layer base {
@@ -46,15 +46,15 @@
 
   body {
     @apply font-sans text-ink-900;
-    background-color: var(--dm-foam-50);
+    background-color: var(--av-foam-50);
     background-image: theme("backgroundImage.mesh"), theme("backgroundImage.grid");
     background-size: auto, 48px 48px;
     background-attachment: fixed;
   }
 
   ::selection {
-    background-color: color-mix(in srgb, var(--dm-tide-500) 25%, transparent);
-    color: var(--dm-ink-950);
+    background-color: color-mix(in srgb, var(--av-tide-500) 25%, transparent);
+    color: var(--av-ink-950);
   }
 }
 
@@ -134,34 +134,34 @@
 
 /* Sonner toasts */
 .dm-toast {
-  font-family: var(--dm-font-sans) !important;
-  border-radius: var(--dm-radius-md) !important;
-  border: 1px solid color-mix(in srgb, var(--dm-ink-800) 12%, transparent) !important;
-  box-shadow: var(--dm-shadow-soft) !important;
+  font-family: var(--av-font-sans) !important;
+  border-radius: var(--av-radius-md) !important;
+  border: 1px solid color-mix(in srgb, var(--av-ink-800) 12%, transparent) !important;
+  box-shadow: var(--av-shadow-soft) !important;
 }
 
 .dm-toast-title {
   font-weight: 600 !important;
 }
 
-/* SweetAlert2 — DocuMind branded */
+/* SweetAlert2 — Anchova branded */
 .dm-swal {
-  font-family: var(--dm-font-sans) !important;
-  border-radius: var(--dm-radius-2xl) !important;
+  font-family: var(--av-font-sans) !important;
+  border-radius: var(--av-radius-2xl) !important;
   padding: 1.5rem !important;
-  border: 1px solid color-mix(in srgb, var(--dm-ink-800) 10%, transparent) !important;
-  box-shadow: var(--dm-shadow-soft) !important;
+  border: 1px solid color-mix(in srgb, var(--av-ink-800) 10%, transparent) !important;
+  box-shadow: var(--av-shadow-soft) !important;
 }
 
 .dm-swal-title {
-  font-family: var(--dm-font-display) !important;
+  font-family: var(--av-font-display) !important;
   font-weight: 700 !important;
-  color: var(--dm-ink-950) !important;
+  color: var(--av-ink-950) !important;
   font-size: 1.35rem !important;
 }
 
 .dm-swal-text {
-  color: color-mix(in srgb, var(--dm-ink-700) 85%, transparent) !important;
+  color: color-mix(in srgb, var(--av-ink-700) 85%, transparent) !important;
   font-size: 0.9rem !important;
 }
 
@@ -182,27 +182,27 @@
 }
 
 .dm-swal-confirm {
-  background: var(--dm-ink-900) !important;
-  color: var(--dm-foam-50) !important;
+  background: var(--av-ink-900) !important;
+  color: var(--av-foam-50) !important;
 }
 
 .dm-swal-confirm:hover {
-  background: var(--dm-ink-800) !important;
+  background: var(--av-ink-800) !important;
 }
 
 .dm-swal-confirm-danger {
-  background: var(--dm-danger) !important;
+  background: var(--av-danger) !important;
   color: #fff !important;
 }
 
 .dm-swal-cancel {
   background: transparent !important;
-  color: var(--dm-ink-800) !important;
-  border: 1px solid color-mix(in srgb, var(--dm-ink-800) 15%, transparent) !important;
+  color: var(--av-ink-800) !important;
+  border: 1px solid color-mix(in srgb, var(--av-ink-800) 15%, transparent) !important;
 }
 
 .dm-swal-cancel:hover {
-  background: color-mix(in srgb, var(--dm-ink-900) 4%, transparent) !important;
+  background: color-mix(in srgb, var(--av-ink-900) 4%, transparent) !important;
 }
 
 .dm-swal-icon {

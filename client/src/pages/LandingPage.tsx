@@ -26,7 +26,7 @@ import {
   Check,
   Zap,
 } from "lucide-react";
-import { brand, DocuMindLogo, DocuMindMark } from "../brand";
+import { brand, AnchovaLogo, AnchovaMark } from "../brand";
 import { Button } from "../components/ui/Button";
 import { useAuth } from "../features/auth/AuthContext";
 import { cn } from "../lib/cn";
@@ -42,7 +42,7 @@ const strategy = [
     step: "02",
     icon: ShieldCheck,
     title: "Ground every answer",
-    body: "pgvector retrieval + Strict mode. If the PDF doesn’t support it, DocuMind refuses instead of inventing clauses.",
+    body: "pgvector retrieval + Strict mode. If the PDF doesn’t support it, Anchova refuses instead of inventing clauses.",
   },
   {
     step: "03",
@@ -58,7 +58,7 @@ const showcaseVisuals = [
     title: "Strict grounded chat",
     body: "Citations, confidence, and retrieval diagnostics — answers that point back to the PDF.",
     image: "/marketing/showcase-grounded-chat.jpg",
-    alt: "DocuMind grounded chat with citation from a private strategy memo",
+    alt: "Anchova grounded chat with citation from a private strategy memo",
   },
   {
     icon: GitCompareArrows,
@@ -197,7 +197,7 @@ export function LandingPage() {
       <div className="pointer-events-none absolute -right-16 top-40 h-80 w-80 rounded-full bg-ember-400/20 blur-3xl" />
 
       <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-6 sm:px-6">
-        <DocuMindLogo variant="lockup" size="md" />
+        <AnchovaLogo variant="lockup" size="md" />
         <nav className="hidden items-center gap-5 text-sm font-semibold text-ink-700/70 lg:flex">
           <a
             href="#strategy"
@@ -227,7 +227,7 @@ export function LandingPage() {
             href="#why"
             className="rounded-sm transition hover:text-ink-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tide-400"
           >
-            Why DocuMind
+            Why Anchova
           </a>
         </nav>
         <div className="flex items-center gap-3">
@@ -267,7 +267,7 @@ export function LandingPage() {
             className="flex items-start gap-4 sm:gap-5"
           >
             <span className="mt-1 hidden shrink-0 overflow-hidden rounded-[18px] shadow-glow sm:block">
-              <DocuMindMark size={72} />
+              <AnchovaMark size={72} />
             </span>
             <h1 className="font-display text-4xl font-800 leading-[0.95] tracking-tight text-ink-950 sm:text-6xl lg:text-7xl">
               {brand.name}
@@ -371,10 +371,10 @@ export function LandingPage() {
             Marketing strategy
           </p>
           <h2 className="mt-3 max-w-3xl font-display text-3xl font-700 text-ink-950 sm:text-4xl">
-            We don’t compete with ChatGPT on trivia. We win on private proof.
+            We don’t compete with open AI chats on trivia. We win on private proof.
           </h2>
           <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink-700/75 sm:text-base">
-            Position DocuMind as the workspace for people who get paid to be right about documents —
+            Position Anchova as the workspace for people who get paid to be right about documents —
             then communicate those facts with grounded campaigns.
           </p>
 
@@ -482,7 +482,7 @@ export function LandingPage() {
               Marketing that cites your documents
             </h2>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-700/75 sm:text-base">
-              Prompt a campaign from a READY PDF. DocuMind composes multi-section email (left or
+              Prompt a campaign from a READY PDF. Anchova composes multi-section email (left or
               right image layouts), keeps citation excerpts, and wraps it in your brand kit — then
               preview or send. Compose uses credits from your wallet.
             </p>
@@ -595,7 +595,7 @@ export function LandingPage() {
       <section id="why" className="relative z-10 border-t border-ink-800/10 py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <h2 className="font-display text-3xl font-700 text-ink-950 sm:text-4xl">
-            Why not just ChatGPT or Grok?
+            Why not just other open agents?
           </h2>
           <div className="mt-10 grid gap-8 md:grid-cols-2">
             <div className="space-y-3 border-l-2 border-ink-800/15 pl-4">
@@ -612,7 +612,7 @@ export function LandingPage() {
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-tide-500/10 text-tide-700">
                 <Lock className="h-4 w-4" />
               </span>
-              <h3 className="font-display text-xl font-700 text-ink-950">DocuMind workspace</h3>
+              <h3 className="font-display text-xl font-700 text-ink-950">Anchova workspace</h3>
               <p className="text-sm leading-relaxed text-ink-700/75">
                 Your PDFs stay yours. Strict mode refuses weak hits. Playbooks, evidence, grounded
                 campaigns, and a credit wallet make the demo feel like real work.

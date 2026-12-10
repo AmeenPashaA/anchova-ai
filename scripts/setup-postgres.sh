@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Install local PostgreSQL + matching pgvector on Ubuntu and create the DocuMind database.
+# Install local PostgreSQL + matching pgvector on Ubuntu and create the Anchova database.
 # Run once with: bash scripts/setup-postgres.sh
 # This machine uses the apt `postgresql` metapackage (currently PG 19) + postgresql-N-pgvector.
 set -euo pipefail
 
-DB_NAME="${DB_NAME:-documind}"
-DB_USER="${DB_USER:-documind}"
-DB_PASSWORD="${DB_PASSWORD:-documind_dev}"
+DB_NAME="${DB_NAME:-anchova}"
+DB_USER="${DB_USER:-anchova}"
+DB_PASSWORD="${DB_PASSWORD:-anchova_dev}"
 
 echo "==> Installing PostgreSQL + pgvector (requires sudo)..."
 sudo DEBIAN_FRONTEND=noninteractive apt-get update -qq
@@ -56,9 +56,9 @@ SQL
 
 # Allow password auth on local connections for the app user
 PG_HBA="$(sudo -u postgres psql -tA -c "SHOW hba_file")"
-if ! sudo grep -q "documind" "${PG_HBA}" 2>/dev/null; then
+if ! sudo grep -q "anchova" "${PG_HBA}" 2>/dev/null; then
   echo "==> Adding local scram-sha-256 auth for ${DB_USER}..."
-  sudo sed -i "1i# DocuMind AI\nhost    ${DB_NAME}    ${DB_USER}    127.0.0.1/32    scram-sha-256\nhost    ${DB_NAME}    ${DB_USER}    ::1/128         scram-sha-256" "${PG_HBA}"
+  sudo sed -i "1i# Anchova AI\nhost    ${DB_NAME}    ${DB_USER}    127.0.0.1/32    scram-sha-256\nhost    ${DB_NAME}    ${DB_USER}    ::1/128         scram-sha-256" "${PG_HBA}"
   sudo systemctl reload postgresql
 fi
 

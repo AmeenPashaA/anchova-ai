@@ -10,7 +10,7 @@ if (!fs.existsSync(uploadAbsolutePath)) {
 const app = createApp();
 
 app.listen(env.PORT, () => {
-  logger.info(`DocuMind API listening on http://localhost:${env.PORT}`);
+  logger.info(`Anchova API listening on http://localhost:${env.PORT}`);
   logger.info(`Swagger UI: http://localhost:${env.PORT}/api/docs`);
   logger.info(`Log files: ${logger.logsDir}`);
 });

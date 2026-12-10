@@ -1,10 +1,10 @@
-# DocuMind AI — Project Scope (v1.5)
+# Anchova AI — Project Scope (v1.5)
 
 ## Overview
 
-Private document intelligence **workspace**. Upload workplace PDFs; get grounded RAG answers, diligence playbooks, cross-document intelligence hubs, collections, audit evidence, **grounded marketing campaigns**, profile/avatar, and **Basic/Premium credit metering** — differentiated from open-world ChatGPT/Grok chat. Landing marketing covers product + campaigns + pricing.
+Private document intelligence **workspace**. Upload workplace PDFs; get grounded RAG answers, diligence playbooks, cross-document intelligence hubs, collections, audit evidence, **grounded marketing campaigns**, profile/avatar, and **Basic/Premium credit metering** — differentiated from open-world AI chat and other open agents. Landing marketing covers product + campaigns + pricing.
 
-## Why vs ChatGPT / Grok?
+## Why vs other open agents?
 
 Private corpus · citations + confidence · strict refusals · structured diligence · collections · evidence packs · activity audit.
 

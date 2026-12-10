@@ -266,21 +266,21 @@ export function ChatPage() {
 
   function onExport() {
     const lines = [
-      `# DocuMind chat — ${document?.title || "document"}`,
+      `# Anchova chat — ${document?.title || "document"}`,
       "",
       ...messages.map((m) => {
         const meta =
           m.role === "assistant" && typeof m.confidenceScore === "number"
             ? `\n_Confidence: ${Math.round(m.confidenceScore * 100)}% · grounded: ${m.grounded ? "yes" : "no"}_\n`
             : "";
-        return `## ${m.role === "user" ? "You" : "DocuMind"}${meta}\n${m.content}\n`;
+        return `## ${m.role === "user" ? "You" : "Anchova"}${meta}\n${m.content}\n`;
       }),
     ];
     const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = window.document.createElement("a");
     a.href = url;
-    a.download = `${(document?.title || "documind-chat").replace(/\s+/g, "-").toLowerCase()}.md`;
+    a.download = `${(document?.title || "anchova-chat").replace(/\s+/g, "-").toLowerCase()}.md`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -288,7 +288,7 @@ export function ChatPage() {
   function onExportHtml() {
     const body = messages
       .map((m) => {
-        const role = m.role === "user" ? "You" : "DocuMind";
+        const role = m.role === "user" ? "You" : "Anchova";
         const conf =
           m.role === "assistant" && typeof m.confidenceScore === "number"
             ? `<p><em>Confidence ${Math.round(m.confidenceScore * 100)}% · grounded: ${m.grounded ? "yes" : "no"}</em></p>`
@@ -296,12 +296,12 @@ export function ChatPage() {
         return `<section><h2>${role}</h2>${conf}<p>${m.content.replace(/</g, "&lt;").replace(/\n/g, "<br/>")}</p></section>`;
       })
       .join("\n");
-    const html = `<!doctype html><html><head><meta charset="utf-8"/><title>${document?.title || "DocuMind chat"}</title></head><body><h1>${document?.title || "DocuMind chat"}</h1>${body}</body></html>`;
+    const html = `<!doctype html><html><head><meta charset="utf-8"/><title>${document?.title || "Anchova chat"}</title></head><body><h1>${document?.title || "Anchova chat"}</h1>${body}</body></html>`;
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = window.document.createElement("a");
     a.href = url;
-    a.download = `${(document?.title || "documind-chat").replace(/\s+/g, "-").toLowerCase()}.html`;
+    a.download = `${(document?.title || "anchova-chat").replace(/\s+/g, "-").toLowerCase()}.html`;
     a.click();
     URL.revokeObjectURL(url);
   }

@@ -12,7 +12,7 @@ INSERT INTO "SchemaVersion" (version, author, reason)
 VALUES (
   8,
   'ameenpa05@gmail.com',
-  'https://github.com/AmeenPashaA/documind-ai — user profile avatarUrl for nav + profile edit'
+  'https://github.com/AmeenPashaA/anchova-ai — user profile avatarUrl for nav + profile edit'
 );
 
 COMMIT;

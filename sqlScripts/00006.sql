@@ -123,7 +123,7 @@ INSERT INTO "SchemaVersion" (version, author, reason)
 VALUES (
   6,
   'ameenpa05@gmail.com',
-  'https://github.com/AmeenPashaA/documind-ai — collections, custom playbooks, pins, red flags, activity, saved searches'
+  'https://github.com/AmeenPashaA/anchova-ai — collections, custom playbooks, pins, red flags, activity, saved searches'
 );
 
 COMMIT;

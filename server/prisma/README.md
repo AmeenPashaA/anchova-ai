@@ -1,4 +1,4 @@
-# Prisma in DocuMind AI
+# Prisma in Anchova AI
 
 - **`schema.prisma`** — ORM model definition for `@prisma/client`  
 - **DDL source of truth** — [`sqlScripts/`](../../sqlScripts/) + `"SchemaVersion"`  

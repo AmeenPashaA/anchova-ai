@@ -56,7 +56,7 @@ INSERT INTO "SchemaVersion" (version, author, reason)
 VALUES (
   9,
   'ameenpa05@gmail.com',
-  'https://github.com/AmeenPashaA/documind-ai — Basic/Premium credit wallet + CreditLedger'
+  'https://github.com/AmeenPashaA/anchova-ai — Basic/Premium credit wallet + CreditLedger'
 );
 
 COMMIT;

@@ -1,10 +1,10 @@
-# DocuMind AI — Brand system
+# Anchova AI — Brand system
 
 Single design language for UI, README screenshots, and portfolio demos.
 
 **Code source of truth:** [`client/src/brand/tokens.ts`](../client/src/brand/tokens.ts)  
 **Injected once via:** `<BrandTokens />` in `main.tsx`  
-**Logo component:** `<DocuMindLogo />` / `<DocuMindMark />`
+**Logo component:** `<AnchovaLogo />` / `<AnchovaMark />`
 
 Do not hardcode hex colors in feature components — use Tailwind `ink` / `tide` / `ember` / `foam` (backed by CSS vars) or import `colors` from `@/brand`.
 
@@ -14,14 +14,14 @@ Do not hardcode hex colors in feature components — use Tailwind `ink` / `tide`
 
 | | |
 |--|--|
-| **Name** | DocuMind |
-| **Product** | DocuMind AI |
+| **Name** | Anchova |
+| **Product** | Anchova AI |
 | **Tagline** | Ask your documents. |
 | **Promise** | Private RAG workspace — grounded answers, playbooks, search, evidence packs, grounded campaigns, metered credits |
-| **Why us** | ChatGPT/Grok excel at open-world chat; DocuMind is for *your* PDFs with proof, diligence workflows, audit exports, and outreach |
+| **Why us** | Open AI chats and other open agents excel at open-world chat; Anchova is for *your* PDFs with proof, diligence workflows, audit exports, and outreach |
 | **Tone** | Calm, precise, intelligent — editorial tech, not neon AI cliché |
 
-Landing must lead with brand, then strategy (`#strategy`), product showcase (`#showcase`), campaigns (`#campaigns`), pricing (`#pricing` Basic/Premium credits), and “why not ChatGPT?” (`#why`). Auth pages use a split marketing shell (`AuthShell`) — same Tide/Ink/Ember/Foam palette and mesh background.
+Landing must lead with brand, then strategy (`#strategy`), product showcase (`#showcase`), campaigns (`#campaigns`), pricing (`#pricing` Basic/Premium credits), and “why not other open agents?” (`#why`). Auth pages use a split marketing shell (`AuthShell`) — same Tide/Ink/Ember/Foam palette and mesh background.
 
 Avoid: purple gradients, generic robot icons, glassmorphism overload, dark-mode-only defaults.
 
@@ -35,18 +35,18 @@ A **folio** (document) in Tide teal on an Ink rounded square, with an **Ember in
 
 Files:
 
-- Component: `DocuMindMark` / `DocuMindLogo`
+- Component: `AnchovaMark` / `AnchovaLogo`
 - Static: `client/public/logo.svg`, `client/public/favicon.svg`
 
 ### Lockup
 
-Mark + wordmark **DocuMind** (Syne) + small **AI** caption in Tide.
+Mark + wordmark **Anchova** (Syne) + small **AI** caption in Tide.
 
 ```tsx
-import { DocuMindLogo } from "@/brand";
+import { AnchovaLogo } from "@/brand";
 
-<DocuMindLogo variant="lockup" size="md" to="/" />
-<DocuMindLogo variant="mark" size="sm" to={null} />
+<AnchovaLogo variant="lockup" size="md" to="/" />
+<AnchovaLogo variant="mark" size="sm" to={null} />
 ```
 
 | Variant | Use |
@@ -84,13 +84,13 @@ Clear space: ≥ 1/4 of mark width around the lockup. Don’t recolor the mark o
 
 | Token | Use |
 |-------|-----|
-| `--dm-danger` | Errors, destructive |
-| `--dm-success` | Ready / success (aligned with Tide) |
-| `--dm-warning` | Processing / caution (aligned with Ember) |
+| `--av-danger` | Errors, destructive |
+| `--av-success` | Ready / success (aligned with Tide) |
+| `--av-warning` | Processing / caution (aligned with Ember) |
 
 ### CSS variables
 
-Injected by `<BrandTokens />`, e.g. `--dm-tide-500`, `--dm-ink-900`. Tailwind maps `bg-tide-500` → `var(--dm-tide-500)`.
+Injected by `<BrandTokens />`, e.g. `--av-tide-500`, `--av-ink-900`. Tailwind maps `bg-tide-500` → `var(--av-tide-500)`.
 
 ---
 
@@ -117,7 +117,7 @@ Weights: 500–800 for display; 400–700 for body.
 
 **Do**
 
-- Lead the first viewport with the **DocuMind** lockup as a hero-level brand signal  
+- Lead the first viewport with the **Anchova** lockup as a hero-level brand signal  
 - Keep one dominant Tide accent + Ember sparingly  
 - Share tokens via `brand/tokens.ts`  
 
@@ -132,5 +132,5 @@ Weights: 500–800 for display; 400–700 for body.
 ## Checklist for new UI
 
 1. Import colors from `@/brand` or use Tailwind token classes  
-2. Use `<DocuMindLogo />` instead of custom lettermarks  
+2. Use `<AnchovaLogo />` instead of custom lettermarks  
 3. Update `tokens.ts` first if the palette must change — then rebuild  

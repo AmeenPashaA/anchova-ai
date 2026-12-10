@@ -76,7 +76,7 @@ function sectionHtml(section: CampaignSection, brand: Brand, assetBase: string):
     return `<div style="margin:28px 0;padding:20px;border-radius:14px;border:1px solid ${brand.accentColor}55;background:#fff;">
       <h2 style="margin:0 0 8px;font-size:20px;color:#0f172a;">${escapeHtml(section.headline)}</h2>
       <p style="margin:0 0 14px;font-size:15px;color:#334155;">${escapeHtml(section.body)}</p>
-      <a href="${escapeHtml(assetBase)}" style="display:inline-block;padding:10px 16px;border-radius:10px;background:${brand.accentColor};color:#fff;text-decoration:none;font-weight:600;">Open DocuMind</a>
+      <a href="${escapeHtml(assetBase)}" style="display:inline-block;padding:10px 16px;border-radius:10px;background:${brand.accentColor};color:#fff;text-decoration:none;font-weight:600;">Open Anchova</a>
     </div>`;
   }
 
@@ -98,7 +98,7 @@ export function renderCampaignHtml(input: {
   const sections = input.sections.map((s) => sectionHtml(s, input.brand, input.assetBase)).join("\n");
   const footer =
     input.brand.footerHtml ||
-    `<p style="margin:0;">${escapeHtml(input.brand.brandName)} · Grounded campaign from DocuMind AI</p>`;
+    `<p style="margin:0;">${escapeHtml(input.brand.brandName)} · Grounded campaign from Anchova AI</p>`;
 
   return `<!DOCTYPE html>
 <html>

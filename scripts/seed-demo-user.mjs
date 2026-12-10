@@ -13,7 +13,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 loadEnv({ path: path.resolve(__dirname, "../server/.env") });
 
 const DEMO = {
-  email: "demo@documind.local",
+  email: "demo@anchova.local",
   name: "Demo User",
   password: "DemoPass123!",
 };

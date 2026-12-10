@@ -90,7 +90,7 @@ export function ComparePage() {
         </p>
         <h1 className="font-display text-4xl font-700 tracking-tight text-ink-950">Compare</h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-700/75">
-          Ask one question across two private PDFs. DocuMind retrieves evidence from each corpus
+          Ask one question across two private PDFs. Anchova retrieves evidence from each corpus
           and explains agreements vs differences with citations — something generic chatbots
           can&apos;t do safely on your internal files.
         </p>

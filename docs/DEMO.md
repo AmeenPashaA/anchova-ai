@@ -1,4 +1,4 @@
-# DocuMind AI — Demo walkthrough (interviews)
+# Anchova AI — Demo walkthrough (interviews)
 
 Use this script for LinkedIn videos, portfolio demos, and interviews.  
 Sample PDFs live in [`samples/`](../samples/).
@@ -8,7 +8,7 @@ Sample PDFs live in [`samples/`](../samples/).
 ```bash
 npm run db:apply
 npm run db:generate
-npm run seed:demo         # demo@documind.local / DemoPass123!
+npm run seed:demo         # demo@anchova.local / DemoPass123!
 npm run dev               # API must be up before the next step
 npm run seed:demo-data    # realistic corpus + campaigns + admin companions
 npm run db:backup         # optional dated dump
@@ -20,8 +20,8 @@ Open http://localhost:5173/login with [`DEMO-CREDENTIALS.md`](DEMO-CREDENTIALS.m
 
 ### 1. Positioning (30s)
 
-Landing page → Product showcase → Campaigns → **Pricing (Basic 3 / Premium 15)** → “Why not just ChatGPT or Grok?”  
-Say: *DocuMind is private RAG for workplace PDFs — grounded answers, refusals, diligence, campaigns, and a clear credit wallet.*
+Landing page → Product showcase → Campaigns → **Pricing (Basic 3 / Premium 15)** → “Why not just other open agents?”  
+Say: *Anchova is private RAG for workplace PDFs — grounded answers, refusals, diligence, campaigns, and a clear credit wallet.*
 
 ### 2. Upload corpus (1 min)
 

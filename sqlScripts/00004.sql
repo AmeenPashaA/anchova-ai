@@ -1,5 +1,5 @@
 -- 00004 — Grounded RAG quality + structured intelligence + document compare
--- Differentiator vs ChatGPT/Grok: private corpus, evidence scores, refusals, structured extract, A/B policy compare
+-- Differentiator vs open AI chats / other open agents: private corpus, evidence scores, refusals, structured extract, A/B policy compare
 -- Author: ameenpa05@gmail.com
 
 CALL "CheckSchemaVersion"(4);
@@ -57,7 +57,7 @@ INSERT INTO "SchemaVersion" (version, author, reason)
 VALUES (
   4,
   'ameenpa05@gmail.com',
-  'https://github.com/AmeenPashaA/documind-ai — grounded confidence, structured insights, compare-two-docs'
+  'https://github.com/AmeenPashaA/anchova-ai — grounded confidence, structured insights, compare-two-docs'
 );
 
 COMMIT;

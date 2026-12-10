@@ -1,4 +1,4 @@
-# SQL schema changes (DocuMind AI)
+# SQL schema changes (Anchova AI)
 
 This project uses the **numbered `sqlScripts/` + `"SchemaVersion"`** pattern so every deployable commit keeps **app code and DB schema in lockstep**. No ad-hoc `ALTER` on servers.
 

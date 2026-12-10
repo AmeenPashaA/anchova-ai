@@ -6,7 +6,7 @@
 |------|--------|
 | PostgreSQL | Cluster from `pg_lsclusters` on `127.0.0.1:5432` |
 | Extension | **pgvector** |
-| Database / role | `documind` / `documind_dev` |
+| Database / role | `anchova` / `anchova_dev` |
 | Schema | `sqlScripts/` → `"SchemaVersion"` baseline **1–10** |
 
 ## 1. Database (once)
@@ -33,14 +33,14 @@ Operator admin: put your email in `ADMIN_EMAILS`, run `npm run db:apply`, re-log
 npm install
 npm run db:apply
 npm run db:generate
-npm run seed:demo          # demo@documind.local / DemoPass123!
+npm run seed:demo          # demo@anchova.local / DemoPass123!
 npm run db:backup          # optional dated dump → dbBackups/
 npm run dev
 ```
 
 - UI http://localhost:5173  
 - API http://localhost:4000  
-- Logs `logs/documind-YYYY-MM-DD.log`  
+- Logs `logs/anchova-YYYY-MM-DD.log`  
 - Demo creds [`DEMO-CREDENTIALS.md`](DEMO-CREDENTIALS.md)  
 - Interview script [`DEMO.md`](DEMO.md)  
 - Patterns [`CODE-PATTERNS.md`](CODE-PATTERNS.md)

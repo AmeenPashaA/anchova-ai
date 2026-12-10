@@ -32,12 +32,12 @@ DUMP_URL="${DATABASE_URL%%\?*}"
 
 mkdir -p "$OUT_DIR"
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
-OUT_FILE="${OUT_DIR}/documind-${STAMP}.sql"
+OUT_FILE="${OUT_DIR}/anchova-${STAMP}.sql"
 
 echo "Backing up to ${OUT_FILE} …"
 pg_dump "$DUMP_URL" --no-owner --no-acl -F p -f "$OUT_FILE"
 # Keep a rolling "latest" pointer for quick restore demos
-cp -f "$OUT_FILE" "${OUT_DIR}/documind-latest.sql"
+cp -f "$OUT_FILE" "${OUT_DIR}/anchova-latest.sql"
 echo "OK: ${OUT_FILE}"
-echo "Also wrote: ${OUT_DIR}/documind-latest.sql"
+echo "Also wrote: ${OUT_DIR}/anchova-latest.sql"
 ls -lh "$OUT_FILE"

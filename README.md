@@ -1,8 +1,8 @@
-# DocuMind AI
+# Anchova AI
 
 **Private document intelligence workspace** — grounded RAG, diligence playbooks, intelligence hubs, collections, audit evidence packs, grounded marketing campaigns, and Basic/Premium AI credits.
 
-> Not another ChatGPT clone. Built for *your* PDFs with proof.
+> Not another open AI chat clone. Built for *your* PDFs with proof.
 
 ## Stack
 
@@ -15,7 +15,7 @@ bash scripts/setup-postgres.sh
 cp server/.env.example server/.env   # OPENROUTER_API_KEY + JWT_SECRET; optional ADMIN_EMAILS
 npm install
 npm run db:apply && npm run db:generate
-npm run seed:demo                    # demo@documind.local / DemoPass123!
+npm run seed:demo                    # demo@anchova.local / DemoPass123!
 npm run db:backup                    # dated SQL → dbBackups/
 npm run dev
 ```
@@ -29,8 +29,8 @@ npm run dev
 | Full demo seed | `npm run seed:demo-data` (API running) |
 | Patterns | [`docs/CODE-PATTERNS.md`](docs/CODE-PATTERNS.md) |
 | Portfolio assets | [`portfolio/`](portfolio/) — stills + walkthrough videos |
-| Logs | `logs/documind-YYYY-MM-DD.log` |
-| Backups | `dbBackups/documind-<stamp>.sql` |
+| Logs | `logs/anchova-YYYY-MM-DD.log` |
+| Backups | `dbBackups/anchova-<stamp>.sql` |
 
 ## Docs
 

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ShieldCheck, FileSearch, GitCompareArrows, Quote, Coins } from "lucide-react";
-import { DocuMindLogo, brand } from "../../brand";
+import { AnchovaLogo, brand } from "../../brand";
 
 const pillars = [
   {
@@ -45,7 +45,7 @@ export function AuthShell({
 
       <div className="relative z-10 mx-auto grid min-h-screen max-w-6xl lg:grid-cols-[1.05fr_0.95fr]">
         <aside className="hidden flex-col justify-between px-8 py-10 lg:flex xl:px-12">
-          <DocuMindLogo variant="lockup" size="lg" to="/" />
+          <AnchovaLogo variant="lockup" size="lg" to="/" />
 
           <div className="max-w-md space-y-8">
             <motion.div
@@ -61,7 +61,7 @@ export function AuthShell({
                 <span className="text-tide-600"> AI</span>
               </h1>
               <p className="mt-4 text-lg leading-relaxed text-ink-700/80">
-                Built for contracts, handbooks, and policies — when ChatGPT-style chat is not enough
+                Built for contracts, handbooks, and policies — when open AI chat is not enough
                 because you need proof from <span className="font-semibold text-ink-900">your</span>{" "}
                 files.
               </p>
@@ -116,7 +116,7 @@ export function AuthShell({
         <main className="flex items-center justify-center px-4 py-10 sm:px-8">
           <div className="w-full max-w-md space-y-6">
             <div className="lg:hidden">
-              <DocuMindLogo variant="lockup" size="lg" to="/" />
+              <AnchovaLogo variant="lockup" size="lg" to="/" />
             </div>
 
             <motion.div

@@ -1,6 +1,6 @@
 # LinkedIn & portfolio captions
 
-**12–13 curated stills** at 1440×900 — not every module. Video: `video/documind-walkthrough.mp4`.
+**12–13 curated stills** at 1440×900 — not every module. Video: `video/anchova-walkthrough.mp4` (also `anchova-walkthrough-1440x900.mp4`).
 
 ---
 
@@ -8,7 +8,7 @@
 
 1. `landing/01-hero.png` — brand  
 2. `landing/02-product.png` — what ships  
-3. `landing/03-why-documind.png` — vs ChatGPT  
+3. `landing/03-why-anchova.png` — vs other open agents  
 4. `app/01-dashboard.png` — workspace home  
 5. `app/02-library.png` — private corpus  
 6. `app/03-document.png` — insights on a PDF  
@@ -25,7 +25,7 @@
 
 **Images:** `01-hero` + `02-product`
 
-Built **DocuMind AI** — private RAG for contracts & policies. Grounded answers, diligence, document-backed campaigns. Metered credits.
+Built **Anchova AI** — private RAG for contracts & policies. Grounded answers, diligence, document-backed campaigns. Metered credits.
 
 Stack: React · Express · PostgreSQL + pgvector · OpenRouter
 
@@ -33,11 +33,11 @@ Stack: React · Express · PostgreSQL + pgvector · OpenRouter
 
 ---
 
-## Post B — Why not ChatGPT?
+## Post B — Why not other open agents?
 
-**Image:** `03-why-documind`
+**Image:** `03-why-anchova`
 
-Open-world chat wins at trivia. DocuMind wins when you must be **right about a document** — private corpus, strict grounding, proof you can ship.
+Open AI chats win at trivia. Anchova wins when you must be **right about a document** — private corpus, strict grounding, proof you can ship.
 
 #ProductThinking
 
@@ -47,7 +47,7 @@ Open-world chat wins at trivia. DocuMind wins when you must be **right about a d
 
 **Images:** `02-library` + `03-document` + `04-chat`
 
-Seeded Acme MSA + Contoso handbook. Summary, structured insights, grounded chat with citations — not paste-into-ChatGPT.
+Seeded Acme MSA + Contoso handbook. Summary, structured insights, grounded chat with citations — not paste-into-open-AI-chat.
 
 #Portfolio
 

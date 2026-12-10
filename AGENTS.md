@@ -1,10 +1,10 @@
-# AGENTS.md — DocuMind AI
+# AGENTS.md — Anchova AI
 
 Guidance for AI coding agents working in this repository.
 
 ## Project purpose
 
-Portfolio **Full Stack + RAG workspace**: private PDF intelligence with grounded answers, playbooks, hubs, collections, evidence packs, grounded marketing campaigns, and Basic/Premium credits — differentiated from open-world ChatGPT/Grok. Landing should stay in sync when product surface expands.
+Portfolio **Full Stack + RAG workspace**: private PDF intelligence with grounded answers, playbooks, hubs, collections, evidence packs, grounded marketing campaigns, and Basic/Premium credits — differentiated from open-world AI chat and other open agents. Landing should stay in sync when product surface expands.
 
 ## Stack (locked)
 

@@ -1,4 +1,4 @@
--- 00002 — Initial DocuMind application schema (users, documents, chunks, chat)
+-- 00002 — Initial Anchova application schema (users, documents, chunks, chat)
 -- Author: ameenpa05@gmail.com
 -- Reason: Lock app tables to versioned SQL (replaces ad-hoc Prisma migrate as deploy source of truth)
 -- Idempotent enough to adopt DBs that already received the Prisma init migration.
@@ -105,7 +105,7 @@ INSERT INTO "SchemaVersion" (version, author, reason)
 VALUES (
   2,
   'ameenpa05@gmail.com',
-  'https://github.com/AmeenPashaA/documind-ai — initial app schema (User/Document/DocumentChunk/ChatMessage + pgvector)'
+  'https://github.com/AmeenPashaA/anchova-ai — initial app schema (User/Document/DocumentChunk/ChatMessage + pgvector)'
 );
 
 COMMIT;

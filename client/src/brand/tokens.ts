@@ -1,12 +1,12 @@
 /**
- * DocuMind AI — single source of truth for brand tokens.
+ * Anchova AI — single source of truth for brand tokens.
  * Import this module (or use CSS vars injected by <BrandTokens />) everywhere.
  * Do not hardcode hex values in components.
  */
 
 export const brand = {
-  name: "DocuMind",
-  product: "DocuMind AI",
+  name: "Anchova",
+  product: "Anchova AI",
   tagline: "Ask your documents.",
   description:
     "Private RAG workspace for workplace PDFs — grounded answers, diligence playbooks, evidence packs, grounded campaigns, and metered Basic/Premium credits. Not another open-web chatbot.",
@@ -71,37 +71,37 @@ export const shadows = {
 /** Flat map for CSS custom properties */
 export function toCssVariables(): Record<string, string> {
   return {
-    "--dm-ink-950": colors.ink[950],
-    "--dm-ink-900": colors.ink[900],
-    "--dm-ink-800": colors.ink[800],
-    "--dm-ink-700": colors.ink[700],
-    "--dm-ink-600": colors.ink[600],
-    "--dm-foam-50": colors.foam[50],
-    "--dm-foam-100": colors.foam[100],
-    "--dm-foam-200": colors.foam[200],
-    "--dm-foam-300": colors.foam[300],
-    "--dm-tide-300": colors.tide[300],
-    "--dm-tide-400": colors.tide[400],
-    "--dm-tide-500": colors.tide[500],
-    "--dm-tide-600": colors.tide[600],
-    "--dm-tide-700": colors.tide[700],
-    "--dm-ember-300": colors.ember[300],
-    "--dm-ember-400": colors.ember[400],
-    "--dm-ember-500": colors.ember[500],
-    "--dm-ember-600": colors.ember[600],
-    "--dm-danger": colors.semantic.danger,
-    "--dm-danger-soft": colors.semantic.dangerSoft,
-    "--dm-success": colors.semantic.success,
-    "--dm-success-soft": colors.semantic.successSoft,
-    "--dm-warning": colors.semantic.warning,
-    "--dm-warning-soft": colors.semantic.warningSoft,
-    "--dm-font-display": typography.display,
-    "--dm-font-sans": typography.sans,
-    "--dm-shadow-soft": shadows.soft,
-    "--dm-shadow-glow": shadows.glow,
-    "--dm-radius-md": radii.md,
-    "--dm-radius-xl": radii.xl,
-    "--dm-radius-2xl": radii["2xl"],
+    "--av-ink-950": colors.ink[950],
+    "--av-ink-900": colors.ink[900],
+    "--av-ink-800": colors.ink[800],
+    "--av-ink-700": colors.ink[700],
+    "--av-ink-600": colors.ink[600],
+    "--av-foam-50": colors.foam[50],
+    "--av-foam-100": colors.foam[100],
+    "--av-foam-200": colors.foam[200],
+    "--av-foam-300": colors.foam[300],
+    "--av-tide-300": colors.tide[300],
+    "--av-tide-400": colors.tide[400],
+    "--av-tide-500": colors.tide[500],
+    "--av-tide-600": colors.tide[600],
+    "--av-tide-700": colors.tide[700],
+    "--av-ember-300": colors.ember[300],
+    "--av-ember-400": colors.ember[400],
+    "--av-ember-500": colors.ember[500],
+    "--av-ember-600": colors.ember[600],
+    "--av-danger": colors.semantic.danger,
+    "--av-danger-soft": colors.semantic.dangerSoft,
+    "--av-success": colors.semantic.success,
+    "--av-success-soft": colors.semantic.successSoft,
+    "--av-warning": colors.semantic.warning,
+    "--av-warning-soft": colors.semantic.warningSoft,
+    "--av-font-display": typography.display,
+    "--av-font-sans": typography.sans,
+    "--av-shadow-soft": shadows.soft,
+    "--av-shadow-glow": shadows.glow,
+    "--av-radius-md": radii.md,
+    "--av-radius-xl": radii.xl,
+    "--av-radius-2xl": radii["2xl"],
   };
 }
 

@@ -7,7 +7,7 @@ export type PlaybookDefinition = {
 };
 
 /**
- * Role playbooks — real-world questionnaires that ChatGPT paste workflows
+ * Role playbooks — real-world questionnaires that open AI chat paste workflows
  * don't structure against a private corpus with citations.
  */
 export const PLAYBOOKS: PlaybookDefinition[] = [

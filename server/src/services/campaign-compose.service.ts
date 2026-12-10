@@ -16,7 +16,7 @@ export type CampaignSection = {
   citationExcerpts?: string[];
 };
 
-const COMPOSE_SYSTEM = `You are DocuMind Campaign Composer for private document marketing outreach.
+const COMPOSE_SYSTEM = `You are Anchova Campaign Composer for private document marketing outreach.
 Create email campaign sections using ONLY the provided document sources.
 Never invent product claims, dates, or legal terms not supported by sources.
 Return STRICT JSON only (no markdown fences) with this shape:
@@ -46,7 +46,7 @@ function getChatModel() {
       baseURL: env.OPENROUTER_BASE_URL,
       defaultHeaders: {
         "HTTP-Referer": env.CLIENT_URL,
-        "X-Title": "DocuMind AI Campaigns",
+        "X-Title": "Anchova AI Campaigns",
       },
     },
   });
@@ -176,7 +176,7 @@ export async function composeCampaignSections(input: {
   const response = await model.invoke([
     new SystemMessage(COMPOSE_SYSTEM),
     new HumanMessage(
-      `Brand: ${input.brandName || "DocuMind"}\nLayoutKey: ${input.layoutKey}\nCampaign prompt: ${input.prompt}\n\nSources:\n${context || "(no chunks)"}\n\nReturn JSON only.`,
+      `Brand: ${input.brandName || "Anchova"}\nLayoutKey: ${input.layoutKey}\nCampaign prompt: ${input.prompt}\n\nSources:\n${context || "(no chunks)"}\n\nReturn JSON only.`,
     ),
   ]);
 

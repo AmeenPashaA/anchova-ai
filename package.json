@@ -1,8 +1,8 @@
 {
-  "name": "documind-ai",
+  "name": "anchova-ai",
   "version": "1.0.0",
   "private": true,
-  "description": "DocuMind AI – Intelligent Document Q&A Platform (RAG)",
+  "description": "Anchova AI – Intelligent Document Q&A Platform (RAG)",
   "workspaces": [
     "server",
     "client"
@@ -22,7 +22,8 @@
     "seed:demo-data": "node scripts/seed-demo-data.mjs",
     "portfolio:shots": "node scripts/capture-portfolio-screenshots.mjs",
     "portfolio:video": "node scripts/record-portfolio-demo.mjs",
-    "portfolio:video:1440": "VIEWPORT_W=1440 VIEWPORT_H=900 OUT_NAME=documind-walkthrough-1440x900.mp4 WORK_DIR=_work-1440 node scripts/record-portfolio-demo.mjs",
+    "portfolio:video:1440": "VIEWPORT_W=1440 VIEWPORT_H=900 OUT_NAME=anchova-walkthrough-1440x900.mp4 WORK_DIR=_work-1440 node scripts/record-portfolio-demo.mjs",
+    "portfolio:pptx": ".tools/tts-venv/bin/python scripts/build-linkedin-pptx.py",
     "setup:db": "bash scripts/setup-postgres.sh"
   },
   "dependencies": {

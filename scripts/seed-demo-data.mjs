@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Idempotent portfolio demo dataset for DocuMind.
+ * Idempotent portfolio demo dataset for Anchova.
  * - Ensures demo + companion users
  * - Uploads sample PDFs via live API (real ingest + embeddings when OpenRouter is set)
  * - Seeds collections, chat, bookmarks, playbooks, evidence, brand kit, recipients,
@@ -25,7 +25,7 @@ const API = process.env.SEED_API_URL || "http://127.0.0.1:4000/api";
 const SAMPLES = path.join(ROOT, "samples");
 
 const DEMO = {
-  email: "demo@documind.local",
+  email: "demo@anchova.local",
   name: "Avery Cole",
   password: "DemoPass123!",
 };
