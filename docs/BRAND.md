@@ -17,11 +17,11 @@ Do not hardcode hex colors in feature components — use Tailwind `ink` / `tide`
 | **Name** | DocuMind |
 | **Product** | DocuMind AI |
 | **Tagline** | Ask your documents. |
-| **Promise** | Private RAG workspace — grounded answers, playbooks, search, evidence packs |
-| **Why us** | ChatGPT/Grok excel at open-world chat; DocuMind is for *your* PDFs with proof, diligence workflows, and audit exports |
+| **Promise** | Private RAG workspace — grounded answers, playbooks, search, evidence packs, grounded campaigns, metered credits |
+| **Why us** | ChatGPT/Grok excel at open-world chat; DocuMind is for *your* PDFs with proof, diligence workflows, audit exports, and outreach |
 | **Tone** | Calm, precise, intelligent — editorial tech, not neon AI cliché |
 
-Landing must answer “why not ChatGPT?” in the first scroll (see `#why` on the marketing page).
+Landing must lead with brand, then strategy (`#strategy`), product showcase (`#showcase`), campaigns (`#campaigns`), pricing (`#pricing` Basic/Premium credits), and “why not ChatGPT?” (`#why`). Auth pages use a split marketing shell (`AuthShell`) — same Tide/Ink/Ember/Foam palette and mesh background.
 
 Avoid: purple gradients, generic robot icons, glassmorphism overload, dark-mode-only defaults.
 

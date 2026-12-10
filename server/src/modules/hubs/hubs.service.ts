@@ -1,5 +1,6 @@
 import { prisma } from "../../config/prisma.js";
 import { AppError } from "../../utils/AppError.js";
+import { logger } from "../../utils/logger.js";
 
 type InsightDoc = {
   id: string;
@@ -85,7 +86,7 @@ export async function getIntelligenceHub(userId: string) {
     return { parties, obligations, risks, deadlines, redFlags };
   } catch (err) {
     if (err instanceof AppError) throw err;
-    console.error("getIntelligenceHub failed", err);
+    logger.error("getIntelligenceHub failed", err);
     throw new AppError("Unable to load intelligence hub", 500);
   }
 }

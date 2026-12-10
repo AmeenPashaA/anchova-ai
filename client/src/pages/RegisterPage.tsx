@@ -1,13 +1,14 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { DocuMindLogo } from "../brand";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { PasswordField } from "../components/ui/PasswordField";
 import { ErrorBanner } from "../components/ui/ErrorBanner";
+import { AuthShell } from "../components/layout/AuthShell";
 import { useAuth } from "../features/auth/AuthContext";
 import { ApiError, getErrorMessage, getValidationIssues } from "../lib/errors";
 import { getPasswordIssues } from "../lib/password";
+import { notifyError, notifySuccess } from "../lib/feedback";
 
 export function RegisterPage() {
   const { user, register } = useAuth();
@@ -39,9 +40,12 @@ export function RegisterPage() {
       }
 
       await register(name.trim(), email.trim(), password);
+      notifySuccess("Account created.");
       navigate("/app", { replace: true });
     } catch (err) {
-      setError(getErrorMessage(err, "Registration failed"));
+      const message = getErrorMessage(err, "Registration failed");
+      setError(message);
+      notifyError(message);
       if (err instanceof ApiError) {
         setIssues(getValidationIssues(err));
       }
@@ -51,64 +55,64 @@ export function RegisterPage() {
   }
 
   return (
-    <div className="grid min-h-screen place-items-center px-4 py-10">
-      <div className="w-full max-w-md space-y-8">
-        <DocuMindLogo variant="lockup" size="lg" />
-        <div className="surface p-8">
-          <h1 className="font-display text-3xl font-700 text-ink-950">Create account</h1>
-          <p className="mt-2 text-sm text-ink-700/70">
-            Start uploading documents and chatting with citations.
-          </p>
-          <form onSubmit={onSubmit} className="mt-8 space-y-4" noValidate>
-            <Input
-              label="Name"
-              name="name"
-              required
-              minLength={2}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-            />
-            <Input
-              label="Email"
-              type="email"
-              name="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <PasswordField
-              name="password"
-              autoComplete="new-password"
-              required
-              showStrength
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-            <ErrorBanner
-              message={error}
-              issues={issues}
-              onDismiss={() => {
-                setError("");
-                setIssues([]);
-              }}
-            />
-            <Button
-              type="submit"
-              className="w-full"
-              disabled={busy || (password.length > 0 && localPasswordIssues.length > 0)}
-            >
-              {busy ? "Creating…" : "Create account"}
-            </Button>
-          </form>
-          <p className="mt-6 text-center text-sm text-ink-700/70">
-            Already have an account?{" "}
-            <Link to="/login" className="font-semibold text-tide-700 hover:underline">
-              Sign in
-            </Link>
-          </p>
-        </div>
-      </div>
-    </div>
+    <AuthShell
+      title="Create your workspace"
+      subtitle="Upload workplace PDFs, ask grounded questions, run playbooks, export evidence, and ship grounded campaigns."
+      footer={
+        <>
+          Already have an account?{" "}
+          <Link to="/login" className="link-quiet font-semibold">
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+        <Input
+          label="Name"
+          name="name"
+          required
+          minLength={2}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <Input
+          label="Email"
+          type="email"
+          name="email"
+          autoComplete="email"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <PasswordField
+          name="password"
+          autoComplete="new-password"
+          required
+          showStrength
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <ErrorBanner
+          message={error}
+          issues={issues}
+          onDismiss={() => {
+            setError("");
+            setIssues([]);
+          }}
+        />
+        <Button
+          type="submit"
+          className="w-full py-3"
+          disabled={busy || (password.length > 0 && localPasswordIssues.length > 0)}
+        >
+          {busy ? "Creating workspace…" : "Create account"}
+        </Button>
+        <p className="text-center text-[11px] leading-relaxed text-ink-700/55">
+          Free local portfolio demo. Your documents stay in your Postgres — not a public chat
+          model’s training loop.
+        </p>
+      </form>
+    </AuthShell>
   );
 }

@@ -60,25 +60,151 @@
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-ink-900 px-5 py-2.5 text-sm font-semibold text-foam-50 transition;
-    @apply hover:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tide-400 focus-visible:ring-offset-2;
-    @apply disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-ink-900 px-5 py-2.5 text-sm font-semibold text-foam-50;
+    @apply transition duration-200 ease-out hover:bg-ink-800 hover:shadow-md active:scale-[0.98];
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tide-400 focus-visible:ring-offset-2;
+    @apply disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-ink-800 bg-white px-5 py-2.5 text-sm font-semibold text-ink-800 backdrop-blur transition;
-    @apply border-opacity-15 bg-opacity-70 hover:border-tide-500 hover:border-opacity-40 hover:bg-white;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-ink-800 bg-white px-5 py-2.5 text-sm font-semibold text-ink-800 backdrop-blur;
+    @apply border-opacity-15 bg-opacity-70 transition duration-200 ease-out;
+    @apply hover:border-tide-500 hover:border-opacity-40 hover:bg-white hover:shadow-sm active:scale-[0.98];
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tide-400 focus-visible:ring-offset-2;
   }
 
   .input-field {
-    @apply w-full rounded-xl border border-ink-800 bg-white px-4 py-3 text-sm text-ink-900 shadow-sm outline-none backdrop-blur transition;
-    @apply border-opacity-15 bg-opacity-80 placeholder:text-ink-700 focus:border-tide-500 focus:ring-2 focus:ring-tide-400;
+    @apply w-full rounded-xl border border-ink-800 bg-white px-4 py-3 text-sm text-ink-900 shadow-sm outline-none backdrop-blur;
+    @apply border-opacity-15 bg-opacity-85 placeholder:text-ink-700 transition duration-200 ease-out;
+    @apply hover:border-opacity-25 hover:bg-opacity-95 focus:border-tide-500 focus:bg-white focus:ring-2 focus:ring-tide-400;
     @apply placeholder:text-opacity-40 focus:border-opacity-50 focus:ring-opacity-25;
+  }
+
+  select.input-field {
+    @apply cursor-pointer pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%231A4156' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    appearance: none;
+  }
+
+  textarea.input-field {
+    @apply min-h-[6.5rem] resize-y leading-relaxed;
   }
 
   .surface {
     @apply rounded-2xl border border-ink-800 bg-white shadow-soft backdrop-blur-md;
     @apply border-opacity-10 bg-opacity-75;
   }
+
+  /** Clickable / linked cards — gentle lift + tide border on hover */
+  .surface-interactive {
+    @apply surface transition duration-200 ease-out;
+    @apply hover:-translate-y-0.5 hover:border-tide-500 hover:border-opacity-35 hover:shadow-md;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tide-400 focus-visible:ring-offset-2;
+  }
+
+  /** Icon-only chrome buttons (pin, trash, rename) */
+  .icon-btn {
+    @apply inline-flex items-center justify-center rounded-lg p-1.5 text-ink-700 text-opacity-45;
+    @apply transition duration-150 ease-out;
+    @apply hover:bg-ink-900 hover:bg-opacity-5 hover:text-ink-900 hover:text-opacity-100;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tide-400 focus-visible:ring-offset-1;
+    @apply active:scale-95;
+  }
+
+  .link-quiet {
+    @apply text-tide-700 underline-offset-2 transition duration-150;
+    @apply hover:text-tide-600 hover:underline;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tide-400 focus-visible:ring-offset-2 rounded-sm;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-xl border border-ink-800 border-opacity-10 bg-white bg-opacity-70 px-3 py-2;
+    @apply text-xs font-semibold uppercase tracking-wider text-ink-700;
+    @apply transition duration-150 ease-out;
+    @apply hover:border-tide-500 hover:border-opacity-35 hover:bg-white hover:bg-opacity-100 hover:text-ink-950;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tide-400;
+  }
+
+  .chip-active {
+    @apply border-transparent bg-ink-900 text-foam-50 hover:border-transparent hover:bg-ink-800 hover:text-foam-50;
+  }
+}
+
+/* Sonner toasts */
+.dm-toast {
+  font-family: var(--dm-font-sans) !important;
+  border-radius: var(--dm-radius-md) !important;
+  border: 1px solid color-mix(in srgb, var(--dm-ink-800) 12%, transparent) !important;
+  box-shadow: var(--dm-shadow-soft) !important;
+}
+
+.dm-toast-title {
+  font-weight: 600 !important;
+}
+
+/* SweetAlert2 — DocuMind branded */
+.dm-swal {
+  font-family: var(--dm-font-sans) !important;
+  border-radius: var(--dm-radius-2xl) !important;
+  padding: 1.5rem !important;
+  border: 1px solid color-mix(in srgb, var(--dm-ink-800) 10%, transparent) !important;
+  box-shadow: var(--dm-shadow-soft) !important;
+}
+
+.dm-swal-title {
+  font-family: var(--dm-font-display) !important;
+  font-weight: 700 !important;
+  color: var(--dm-ink-950) !important;
+  font-size: 1.35rem !important;
+}
+
+.dm-swal-text {
+  color: color-mix(in srgb, var(--dm-ink-700) 85%, transparent) !important;
+  font-size: 0.9rem !important;
+}
+
+.dm-swal-actions {
+  gap: 0.5rem !important;
+  margin-top: 1.25rem !important;
+}
+
+.dm-swal-confirm,
+.dm-swal-confirm-danger,
+.dm-swal-cancel {
+  border-radius: 0.75rem !important;
+  padding: 0.65rem 1.1rem !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.dm-swal-confirm {
+  background: var(--dm-ink-900) !important;
+  color: var(--dm-foam-50) !important;
+}
+
+.dm-swal-confirm:hover {
+  background: var(--dm-ink-800) !important;
+}
+
+.dm-swal-confirm-danger {
+  background: var(--dm-danger) !important;
+  color: #fff !important;
+}
+
+.dm-swal-cancel {
+  background: transparent !important;
+  color: var(--dm-ink-800) !important;
+  border: 1px solid color-mix(in srgb, var(--dm-ink-800) 15%, transparent) !important;
+}
+
+.dm-swal-cancel:hover {
+  background: color-mix(in srgb, var(--dm-ink-900) 4%, transparent) !important;
+}
+
+.dm-swal-icon {
+  margin-top: 0.5rem !important;
 }

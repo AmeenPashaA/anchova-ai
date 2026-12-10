@@ -8,17 +8,20 @@ Sample PDFs live in [`samples/`](../samples/).
 ```bash
 npm run db:apply
 npm run db:generate
-npm run dev
+npm run seed:demo         # demo@documind.local / DemoPass123!
+npm run dev               # API must be up before the next step
+npm run seed:demo-data    # realistic corpus + campaigns + admin companions
+npm run db:backup         # optional dated dump
 ```
 
-Open http://localhost:5173 → **Register** a fresh user.
+Open http://localhost:5173/login with [`DEMO-CREDENTIALS.md`](DEMO-CREDENTIALS.md), or register a fresh user.
 
 ## Script (8–10 minutes)
 
 ### 1. Positioning (30s)
 
-Landing page → “Why not just ChatGPT or Grok?”  
-Say: *DocuMind is private RAG for workplace PDFs — grounded answers, refusals, diligence workflows.*
+Landing page → Product showcase → Campaigns → **Pricing (Basic 3 / Premium 15)** → “Why not just ChatGPT or Grok?”  
+Say: *DocuMind is private RAG for workplace PDFs — grounded answers, refusals, diligence, campaigns, and a clear credit wallet.*
 
 ### 2. Upload corpus (1 min)
 
@@ -58,9 +61,15 @@ Highlight labeled evidence and confidence.
 2. Switch to **keyword**; optionally scope to a **Collection** (create “Vendor MSAs”, add v1+v2)  
 3. **Intelligence** — deadlines / obligations / parties  
 4. **Evidence** — build pack for MSA v2 → download JSON  
-5. **Dashboard** + **Activity** — pins, stats, audit trail
+5. **Dashboard** + **Activity** — readiness chart, grounding meters, pins, audit trail  
+6. **Billing** — credit chip in nav → Basic vs Premium, cost legend, demo top-up/upgrade  
+7. **Profile** — avatar upload or initials fallback
 
-### 7. Close (30s)
+### 7. Grounded Campaigns (optional, 1–2 min)
+
+**Campaigns** → Brand kit → add recipient → create campaign from MSA → prompt (e.g. refund window announce) → **Compose with RAG** → generate section image → Preview → Send (logs without SMTP; live if Resend/SMTP set). Note compose spends credits.
+
+### 8. Close (30s)
 
 Swagger http://localhost:4000/api/docs · GitHub modules · schema via `sqlScripts/`
 
@@ -70,6 +79,8 @@ Swagger http://localhost:4000/api/docs · GitHub modules · schema via `sqlScrip
 - Distance gate / Strict mode = anti-hallucination product choice  
 - Confidence is explainable (retrieval + citations), not a fake logit  
 - Playbooks / compare / evidence packs = real ops/legal workflows  
+- Campaigns = document-grounded marketing, not a Mailchimp clone  
+- Credits = honest AI metering (Basic 3 / Premium 15); same product surface
 
 ## Sample questions cheat sheet
 

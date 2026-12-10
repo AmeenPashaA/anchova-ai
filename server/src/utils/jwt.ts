@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
 import { AppError } from "./AppError.js";
+import { logger } from "./logger.js";
 
 export type JwtPayload = {
   id: string;
@@ -13,7 +14,7 @@ export function signAccessToken(payload: JwtPayload): string {
       expiresIn: env.JWT_EXPIRES_IN,
     } as jwt.SignOptions);
   } catch (err) {
-    console.error("JWT sign failed", err);
+    logger.error("JWT sign failed", err);
     throw new AppError("Unable to create session token", 500);
   }
 }

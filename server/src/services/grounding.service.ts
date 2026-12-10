@@ -76,9 +76,3 @@ export function scoreAnswerConfidence(answer: string, citations: Citation[], met
   const raw = retrievalScore * 0.65 + citationScore * 0.35 - refusePenalty;
   return Number(Math.max(0.05, Math.min(0.98, raw)).toFixed(3));
 }
-
-export function confidenceLabel(score: number): "high" | "medium" | "low" {
-  if (score >= 0.7) return "high";
-  if (score >= 0.4) return "medium";
-  return "low";
-}

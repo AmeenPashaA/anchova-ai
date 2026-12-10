@@ -88,6 +88,7 @@ async function retrieve(documentId: string, question: string) {
   return similaritySearch(documentId, queryEmbedding, env.RAG_TOP_K);
 }
 
+/** Strict mode: drop weak cosine hits above RAG_MAX_DISTANCE (anti-hallucination gate). */
 function gateChunks(chunks: SimilarChunk[], strictMode: boolean) {
   const meta = buildRetrievalMeta(chunks, strictMode);
   if (!strictMode) return { chunks, meta, blocked: false };

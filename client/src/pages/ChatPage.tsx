@@ -19,6 +19,8 @@ import {
   BookMarked,
   Flag,
   Layers,
+  Plus,
+  Trash2,
 } from "lucide-react";
 import api, {
   streamChat,
@@ -367,6 +369,16 @@ export function ChatPage() {
     }
   }
 
+  async function onDeleteNote(noteId: string) {
+    if (!id) return;
+    try {
+      await api.delete(`/documents/${id}/notes/${noteId}`);
+      setNotes((prev) => prev.filter((n) => n.id !== noteId));
+    } catch (err) {
+      setError(getErrorMessage(err, "Could not delete note"));
+    }
+  }
+
   async function onEvidencePack() {
     if (!id) return;
     setToolBusy("evidence");
@@ -435,7 +447,7 @@ export function ChatPage() {
         <div>
           <Link
             to="/app/library"
-            className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-700/70 hover:text-ink-900"
+            className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-700/70 transition duration-150 hover:gap-2 hover:text-ink-950"
           >
             <ArrowLeft className="h-4 w-4" />
             Library
@@ -607,13 +619,26 @@ export function ChatPage() {
             onChange={(e) => setNoteText(e.target.value)}
           />
           <Button type="submit" disabled={!noteText.trim()}>
+            <Plus className="h-4 w-4" />
             Add
           </Button>
         </form>
         <ul className="space-y-2">
           {notes.slice(0, 5).map((note) => (
-            <li key={note.id} className="text-xs leading-relaxed text-ink-700/80">
-              {note.content}
+            <li
+              key={note.id}
+              className="flex items-start justify-between gap-2 text-xs leading-relaxed text-ink-700/80"
+            >
+              <span className="min-w-0 flex-1">{note.content}</span>
+              <button
+                type="button"
+                className="icon-btn shrink-0"
+                aria-label="Delete note"
+                title="Delete note"
+                onClick={() => void onDeleteNote(note.id)}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
             </li>
           ))}
         </ul>
@@ -629,7 +654,7 @@ export function ChatPage() {
                   type="button"
                   disabled={asking || document?.status !== "READY"}
                   onClick={() => void ask(q)}
-                  className="rounded-xl border border-ink-800/10 bg-white/70 px-3 py-2 text-left text-xs font-medium text-ink-800 transition hover:border-tide-500/40 hover:bg-white disabled:opacity-50"
+                  className="rounded-xl border border-ink-800/10 bg-white/70 px-3 py-2 text-left text-xs font-medium text-ink-800 transition duration-150 ease-out hover:border-tide-500/40 hover:bg-white hover:shadow-sm disabled:opacity-50"
                 >
                   {q}
                 </button>
@@ -648,7 +673,7 @@ export function ChatPage() {
                     type="button"
                     disabled={asking || document?.status !== "READY"}
                     onClick={() => void ask(q)}
-                    className="rounded-xl border border-dashed border-ink-800/15 bg-white/50 px-3 py-2 text-left text-xs font-medium text-ink-800 transition hover:border-tide-500/40 disabled:opacity-50"
+                    className="rounded-xl border border-dashed border-ink-800/15 bg-white/50 px-3 py-2 text-left text-xs font-medium text-ink-800 transition duration-150 ease-out hover:border-tide-500/40 hover:bg-white/80 disabled:opacity-50"
                   >
                     {q}
                   </button>
@@ -720,28 +745,30 @@ export function ChatPage() {
                     <button
                       type="button"
                       className={cn(
-                        "rounded-lg p-1.5 transition hover:bg-ink-900/5",
+                        "icon-btn",
                         msg.feedback === "helpful" && "text-tide-600",
                       )}
                       onClick={() => void onFeedback(msg.id, "helpful")}
                       aria-label="Mark helpful"
+                      title="Helpful"
                     >
                       <ThumbsUp className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
                       className={cn(
-                        "rounded-lg p-1.5 transition hover:bg-ink-900/5",
+                        "icon-btn",
                         msg.feedback === "not_helpful" && "text-danger",
                       )}
                       onClick={() => void onFeedback(msg.id, "not_helpful")}
                       aria-label="Mark not helpful"
+                      title="Not helpful"
                     >
                       <ThumbsDown className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
-                      className="rounded-lg p-1.5 transition hover:bg-ink-900/5"
+                      className="icon-btn"
                       onClick={() => void onRegenerate(msg.id)}
                       aria-label="Regenerate answer"
                       title="Regenerate"
@@ -750,7 +777,7 @@ export function ChatPage() {
                     </button>
                     <button
                       type="button"
-                      className="ml-auto rounded-lg p-1.5 transition hover:bg-ink-900/5"
+                      className="icon-btn ml-auto"
                       onClick={() => void onBookmark(msg.id)}
                       aria-label="Bookmark answer"
                       title="Bookmark answer"

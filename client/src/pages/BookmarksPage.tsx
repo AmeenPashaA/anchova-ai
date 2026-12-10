@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Bookmark } from "lucide-react";
+import { Bookmark, Trash2, BookmarkX } from "lucide-react";
 import api from "../lib/api";
 import { Button } from "../components/ui/Button";
 import { Spinner } from "../components/ui/Spinner";
@@ -79,18 +79,24 @@ export function BookmarksPage() {
       <ErrorBanner message={error} onDismiss={() => setError("")} />
 
       {rows.length === 0 ? (
-        <div className="surface p-8 text-sm text-ink-700/75">
-          No bookmarks yet. Open a document chat and bookmark an assistant answer.
+        <div className="surface flex flex-col items-center gap-3 px-6 py-12 text-center">
+          <BookmarkX className="h-7 w-7 text-ink-700/40" />
+          <p className="text-sm text-ink-700/75">
+            No bookmarks yet. Open a document chat and bookmark an assistant answer.
+          </p>
         </div>
       ) : (
         <ul className="space-y-3">
           {rows.map((row) => (
-            <li key={row.id} className="surface space-y-3 p-4">
+            <li
+              key={row.id}
+              className="surface space-y-3 p-4 transition duration-200 hover:border-tide-500/25"
+            >
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <Link
                     to={`/app/documents/${row.document.id}`}
-                    className="text-sm font-semibold text-tide-700 hover:underline"
+                    className="link-quiet text-sm font-semibold"
                   >
                     {row.document.title}
                   </Link>
@@ -98,7 +104,8 @@ export function BookmarksPage() {
                     <p className="mt-1 text-xs text-ink-700/60">{row.label}</p>
                   ) : null}
                 </div>
-                <Button variant="ghost" onClick={() => void onDelete(row.id)}>
+                <Button variant="ghost" aria-label="Remove bookmark" onClick={() => void onDelete(row.id)}>
+                  <Trash2 className="h-4 w-4" />
                   Remove
                 </Button>
               </div>

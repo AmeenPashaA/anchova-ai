@@ -21,10 +21,17 @@ client/.env
 uploads/*
 !uploads/.gitkeep
 
-# Logs
-logs/
+# Logs (keep folder + README)
+logs/*
+!logs/.gitkeep
+!logs/README.md
 *.log
 npm-debug.log*
+
+# DB dumps (keep folder + README)
+dbBackups/*
+!dbBackups/.gitkeep
+!dbBackups/README.md
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
@@ -50,3 +57,11 @@ tmp/
 temp/
 .turbo/
 .vercel/
+.local-pg/
+
+# Local tooling (ffmpeg static, TTS venv)
+.tools/
+
+# Video encode scratch (keep final mp4 + README)
+portfolio/video/_work/
+portfolio/video/_work-*/

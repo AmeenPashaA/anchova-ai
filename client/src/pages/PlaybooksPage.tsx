@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, Plus, Play, Trash2, FileWarning } from "lucide-react";
 import api, { type DocumentItem } from "../lib/api";
 import { Button } from "../components/ui/Button";
 import { Spinner } from "../components/ui/Spinner";
 import { ErrorBanner } from "../components/ui/ErrorBanner";
 import { getErrorMessage } from "../lib/errors";
+import { confirmAction, notifyError, notifySuccess } from "../lib/feedback";
 
 type Playbook = {
   key: string;
@@ -120,6 +121,26 @@ export function PlaybooksPage() {
     }
   }
 
+  async function onDeleteCustom(id: string) {
+    const ok = await confirmAction({
+      title: "Delete custom playbook?",
+      text: "Past runs stay in history; this questionnaire definition is removed.",
+      confirmText: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await api.delete(`/custom-playbooks/${id}`);
+      setCustom((prev) => prev.filter((p) => p.id !== id));
+      if (customId === id) setCustomId("");
+      notifySuccess("Custom playbook deleted.");
+    } catch (err) {
+      const message = getErrorMessage(err, "Could not delete custom playbook");
+      setError(message);
+      notifyError(message);
+    }
+  }
+
   if (loading) {
     return (
       <div className="grid place-items-center py-24">
@@ -153,8 +174,8 @@ export function PlaybooksPage() {
               setPlaybookKey(pb.key);
               setCustomId("");
             }}
-            className={`surface p-4 text-left transition ${
-              !customId && playbookKey === pb.key ? "border-tide-500/50" : "hover:border-tide-500/30"
+            className={`surface-interactive p-4 text-left ${
+              !customId && playbookKey === pb.key ? "border-tide-500/50 ring-1 ring-tide-500/20" : ""
             }`}
           >
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-tide-700">
@@ -182,28 +203,45 @@ export function PlaybooksPage() {
             value={customQuestions}
             onChange={(e) => setCustomQuestions(e.target.value)}
           />
-          <Button type="submit">Save custom playbook</Button>
+          <Button type="submit">
+            <Plus className="h-4 w-4" />
+            Save custom playbook
+          </Button>
         </form>
         <div className="grid gap-3 sm:grid-cols-2">
           {custom.map((pb) => (
-            <button
+            <div
               key={pb.id}
-              type="button"
-              onClick={() => setCustomId(pb.id)}
-              className={`surface p-4 text-left ${customId === pb.id ? "border-tide-500/50" : ""}`}
+              className={`surface-interactive flex items-start gap-2 p-4 ${customId === pb.id ? "border-tide-500/50 ring-1 ring-tide-500/20" : ""}`}
             >
-              <h3 className="font-display text-lg font-700 text-ink-950">{pb.title}</h3>
-              <p className="mt-1 text-xs text-ink-700/60">
-                {(Array.isArray(pb.questions) ? pb.questions : []).length} questions
-              </p>
-            </button>
+              <button
+                type="button"
+                onClick={() => setCustomId(pb.id)}
+                className="min-w-0 flex-1 text-left"
+              >
+                <h3 className="font-display text-lg font-700 text-ink-950">{pb.title}</h3>
+                <p className="mt-1 text-xs text-ink-700/60">
+                  {(Array.isArray(pb.questions) ? pb.questions : []).length} questions
+                </p>
+              </button>
+              <Button
+                variant="ghost"
+                aria-label="Delete custom playbook"
+                onClick={() => void onDeleteCustom(pb.id)}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
           ))}
         </div>
       </section>
 
       {documents.length === 0 ? (
-        <div className="surface p-8 text-sm text-ink-700/75">
-          Index at least one READY document in the Library first.
+        <div className="surface flex flex-col items-center gap-3 px-6 py-12 text-center">
+          <FileWarning className="h-7 w-7 text-ink-700/40" />
+          <p className="text-sm text-ink-700/75">
+            Index at least one READY document in the Library first.
+          </p>
         </div>
       ) : (
         <form onSubmit={onSubmit} className="surface space-y-4 p-6">
@@ -233,6 +271,7 @@ export function PlaybooksPage() {
             Strict grounding
           </label>
           <Button type="submit" disabled={busy || !documentId || (!playbookKey && !customId)}>
+            {busy ? <Spinner className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             {busy
               ? "Running playbook… (this may take a minute)"
               : customId
@@ -273,7 +312,7 @@ export function PlaybooksPage() {
               key={run.id}
               type="button"
               onClick={() => setLatest(run)}
-              className="surface block w-full p-4 text-left hover:border-tide-500/30"
+              className="surface-interactive block w-full p-4 text-left"
             >
               <p className="text-sm font-semibold text-ink-900">{run.title}</p>
               <p className="mt-1 text-xs text-ink-700/60">{run.document.title}</p>

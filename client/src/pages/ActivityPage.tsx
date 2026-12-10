@@ -80,10 +80,7 @@ export function ActivityPage() {
             key={t}
             type="button"
             onClick={() => setTab(t)}
-            className={cn(
-              "rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-wider",
-              tab === t ? "bg-ink-900 text-foam-50" : "border border-ink-800/10 bg-white/70",
-            )}
+            className={cn("chip", tab === t && "chip-active")}
           >
             {t}
           </button>
@@ -93,7 +90,10 @@ export function ActivityPage() {
       {tab === "events" ? (
         <ul className="space-y-3">
           {events.map((ev) => (
-            <li key={ev.id} className="surface p-4">
+            <li
+              key={ev.id}
+              className="surface p-4 transition duration-200 hover:border-tide-500/25"
+            >
               <p className="text-sm text-ink-900">{ev.summary}</p>
               <p className="mt-1 text-xs text-ink-700/55">
                 {ev.type}
@@ -102,7 +102,7 @@ export function ActivityPage() {
                     {" · "}
                     <Link
                       to={`/app/documents/${ev.document.id}`}
-                      className="font-semibold text-tide-700 hover:underline"
+                      className="link-quiet font-semibold"
                     >
                       {ev.document.title}
                     </Link>
@@ -117,11 +117,14 @@ export function ActivityPage() {
       ) : (
         <ul className="space-y-3">
           {questions.map((q) => (
-            <li key={q.id} className="surface p-4">
+            <li
+              key={q.id}
+              className="surface p-4 transition duration-200 hover:border-tide-500/25"
+            >
               <p className="text-sm text-ink-900">{q.content}</p>
               <Link
                 to={`/app/documents/${q.document.id}`}
-                className="mt-2 inline-block text-xs font-semibold text-tide-700 hover:underline"
+                className="link-quiet mt-2 inline-block text-xs font-semibold"
               >
                 {q.document.title}
               </Link>

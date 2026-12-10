@@ -23,8 +23,23 @@ router.use(requireAuth);
  *     security:
  *       - bearerAuth: []
  */
+/**
+ * @openapi
+ * /api/evidence-packs/{id}:
+ *   get:
+ *     tags: [Evidence]
+ *     summary: Get one evidence pack
+ *     security:
+ *       - bearerAuth: []
+ *   delete:
+ *     tags: [Evidence]
+ *     summary: Delete an evidence pack
+ *     security:
+ *       - bearerAuth: []
+ */
 router.get("/", asyncHandler(evidenceController.list));
 router.post("/", validate(createEvidenceSchema), asyncHandler(evidenceController.create));
 router.get("/:id", validate(evidenceIdSchema), asyncHandler(evidenceController.getOne));
+router.delete("/:id", validate(evidenceIdSchema), asyncHandler(evidenceController.remove));
 
 export default router;

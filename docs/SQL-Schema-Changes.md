@@ -69,6 +69,10 @@ Historical Prisma migration files under `server/prisma/migrations/` document the
 | 4 | `00004.sql` | Confidence, retrievalMeta, structuredInsights, CompareExchange |
 | 5 | `00005.sql` | Tags/favorites, glossary, sensitivity, notes, bookmarks, playbooks, evidence |
 | 6 | `00006.sql` | Collections, custom playbooks, pins, red flags, activity, saved searches |
+| 7 | `00007.sql` | Grounded campaigns |
+| 8 | `00008.sql` | Profile avatar |
+| 9 | `00009.sql` | Basic/Premium credits + ledger |
+| 10 | `00010.sql` | Operator admin: `User.role` + `disabledAt` |
 
 ## Checklist before merge / push
 

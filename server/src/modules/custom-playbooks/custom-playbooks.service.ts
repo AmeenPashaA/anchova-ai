@@ -3,6 +3,7 @@ import { env } from "../../config/env.js";
 import { AppError } from "../../utils/AppError.js";
 import { answerQuestion } from "../../services/rag.service.js";
 import { logActivity } from "../../services/activity.service.js";
+import { withCredits } from "../billing/credits.service.js";
 
 export async function listCustom(userId: string) {
   return prisma.customPlaybook.findMany({
@@ -60,37 +61,47 @@ export async function runCustom(
   if (!questions.length) throw new AppError("Playbook has no questions", 400);
 
   const strictMode = input.strictMode ?? env.RAG_STRICT_DEFAULT;
-  const results = [];
-  for (const question of questions) {
-    const answer = await answerQuestion(doc.id, question, strictMode);
-    results.push({
-      question,
-      answer: answer.answer,
-      citations: answer.citations,
-      confidenceScore: answer.confidenceScore,
-      grounded: answer.grounded,
-    });
-  }
 
-  const groundedCount = results.filter((r) => r.grounded).length;
-  const run = await prisma.playbookRun.create({
-    data: {
-      userId,
-      documentId: doc.id,
-      playbookKey: `custom:${playbook.id}`,
-      title: playbook.title,
-      results,
-      summary: `Custom “${playbook.title}” on “${doc.title}”: ${groundedCount}/${results.length} grounded.`,
-    },
-    include: { document: { select: { id: true, title: true } } },
-  });
-
-  await logActivity({
+  const { result: run } = await withCredits(
     userId,
-    documentId: doc.id,
-    type: "playbook_run",
-    summary: `Ran custom playbook “${playbook.title}” on “${doc.title}”`,
-  });
+    "playbook_run",
+    { documentId: doc.id, customPlaybookId: playbook.id },
+    async () => {
+      const results = [];
+      for (const question of questions) {
+        const answer = await answerQuestion(doc.id, question, strictMode);
+        results.push({
+          question,
+          answer: answer.answer,
+          citations: answer.citations,
+          confidenceScore: answer.confidenceScore,
+          grounded: answer.grounded,
+        });
+      }
+
+      const groundedCount = results.filter((r) => r.grounded).length;
+      const created = await prisma.playbookRun.create({
+        data: {
+          userId,
+          documentId: doc.id,
+          playbookKey: `custom:${playbook.id}`,
+          title: playbook.title,
+          results,
+          summary: `Custom “${playbook.title}” on “${doc.title}”: ${groundedCount}/${results.length} grounded.`,
+        },
+        include: { document: { select: { id: true, title: true } } },
+      });
+
+      await logActivity({
+        userId,
+        documentId: doc.id,
+        type: "playbook_run",
+        summary: `Ran custom playbook “${playbook.title}” on “${doc.title}”`,
+      });
+
+      return created;
+    },
+  );
 
   return run;
 }

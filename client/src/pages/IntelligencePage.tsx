@@ -4,6 +4,7 @@ import { Radar } from "lucide-react";
 import api from "../lib/api";
 import { Spinner } from "../components/ui/Spinner";
 import { ErrorBanner } from "../components/ui/ErrorBanner";
+import { DonutChart } from "../components/ui/charts";
 import { getErrorMessage } from "../lib/errors";
 import { cn } from "../lib/cn";
 
@@ -75,20 +76,98 @@ export function IntelligencePage() {
 
       <ErrorBanner message={error} onDismiss={() => setError("")} />
 
+      {hub ? (
+        <div className="surface flex flex-col items-center gap-6 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <DonutChart
+            size={128}
+            thickness={14}
+            slices={[
+              {
+                key: "deadlines",
+                label: "Deadlines",
+                value: hub.deadlines.length,
+                color: "var(--dm-tide-500)",
+              },
+              {
+                key: "obligations",
+                label: "Obligations",
+                value: hub.obligations.length,
+                color: "var(--dm-tide-300)",
+              },
+              {
+                key: "risks",
+                label: "Risks",
+                value: hub.risks.length,
+                color: "var(--dm-ember-500)",
+              },
+              {
+                key: "parties",
+                label: "Parties",
+                value: hub.parties.length,
+                color: "var(--dm-ink-700)",
+              },
+              {
+                key: "flags",
+                label: "Red flags",
+                value: hub.redFlags.length,
+                color: "var(--dm-danger)",
+              },
+            ]}
+            centerValue={String(
+              hub.deadlines.length +
+                hub.obligations.length +
+                hub.risks.length +
+                hub.parties.length +
+                hub.redFlags.length,
+            )}
+            centerLabel="signals"
+          />
+          <ul className="grid w-full flex-1 grid-cols-2 gap-2 text-sm sm:grid-cols-3">
+            {[
+              ["Deadlines", hub.deadlines.length, "var(--dm-tide-500)"],
+              ["Obligations", hub.obligations.length, "var(--dm-tide-300)"],
+              ["Risks", hub.risks.length, "var(--dm-ember-500)"],
+              ["Parties", hub.parties.length, "var(--dm-ink-700)"],
+              ["Red flags", hub.redFlags.length, "var(--dm-danger)"],
+            ].map(([label, count, color]) => (
+              <li
+                key={String(label)}
+                className="flex items-center justify-between gap-2 rounded-xl bg-white/50 px-3 py-2"
+              >
+                <span className="inline-flex items-center gap-2 text-ink-700/80">
+                  <span className="h-2 w-2 rounded-full" style={{ background: String(color) }} />
+                  {label}
+                </span>
+                <span className="font-display font-700 tabular-nums text-ink-950">{count}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
       <div className="flex flex-wrap gap-2">
         {tabs.map((t) => (
           <button
             key={t}
             type="button"
             onClick={() => setTab(t)}
-            className={cn(
-              "rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-wider",
-              tab === t
-                ? "bg-ink-900 text-foam-50"
-                : "border border-ink-800/10 bg-white/70 text-ink-700",
-            )}
+            className={cn("chip", tab === t && "chip-active")}
           >
             {t === "redFlags" ? "Red flags" : t}
+            {hub ? (
+              <span className="tabular-nums opacity-70">
+                ·{" "}
+                {t === "deadlines"
+                  ? hub.deadlines.length
+                  : t === "obligations"
+                    ? hub.obligations.length
+                    : t === "risks"
+                      ? hub.risks.length
+                      : t === "parties"
+                        ? hub.parties.length
+                        : hub.redFlags.length}
+              </span>
+            ) : null}
           </button>
         ))}
       </div>
@@ -161,12 +240,15 @@ function List({
   return (
     <ul className="space-y-3">
       {items.map((item) => (
-        <li key={item.key} className="surface p-4">
+        <li
+          key={item.key}
+          className="surface p-4 transition duration-200 hover:border-tide-500/25"
+        >
           <p className="text-sm font-semibold text-ink-950">{item.title}</p>
           {item.meta ? <p className="mt-1 text-xs text-ink-700/70">{item.meta}</p> : null}
           <Link
             to={`/app/documents/${item.docId}`}
-            className="mt-2 inline-block text-xs font-semibold text-tide-700 hover:underline"
+            className="link-quiet mt-2 inline-block text-xs font-semibold"
           >
             {item.docTitle}
           </Link>

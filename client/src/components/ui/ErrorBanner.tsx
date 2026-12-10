@@ -34,8 +34,9 @@ export function ErrorBanner({ message, issues = [], onDismiss, className }: Prop
         <button
           type="button"
           onClick={onDismiss}
-          className="shrink-0 rounded-lg p-1 hover:bg-danger/10"
+          className="shrink-0 rounded-lg p-1 transition hover:bg-danger/10"
           aria-label="Dismiss error"
+          title="Dismiss"
         >
           <X className="h-4 w-4" />
         </button>

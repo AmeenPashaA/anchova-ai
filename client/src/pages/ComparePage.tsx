@@ -239,7 +239,7 @@ export function ComparePage() {
               key={row.id}
               type="button"
               onClick={() => setLatest(row)}
-              className="surface block w-full p-4 text-left transition hover:border-tide-500/30"
+              className="surface-interactive block w-full p-4 text-left"
             >
               <p className="text-sm font-semibold text-ink-900">{row.question}</p>
               <p className="mt-1 text-xs text-ink-700/60">

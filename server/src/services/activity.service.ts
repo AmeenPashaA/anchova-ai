@@ -1,4 +1,5 @@
 import { prisma } from "../config/prisma.js";
+import { logger } from "../utils/logger.js";
 
 export async function logActivity(input: {
   userId: string;
@@ -18,6 +19,6 @@ export async function logActivity(input: {
       },
     });
   } catch (err) {
-    console.error("logActivity failed", err);
+    logger.error("logActivity failed", err);
   }
 }

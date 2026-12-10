@@ -14,6 +14,14 @@ export async function create(req: Request, res: Response) {
   res.status(201).json({ success: true, data: { collection } });
 }
 
+export async function update(req: Request, res: Response) {
+  const collection = await collectionsService.updateCollection(req.user!.id, req.params.id, {
+    name: req.body.name,
+    description: req.body.description,
+  });
+  res.json({ success: true, data: { collection } });
+}
+
 export async function remove(req: Request, res: Response) {
   await collectionsService.deleteCollection(req.user!.id, req.params.id);
   res.json({ success: true, data: { deleted: true } });

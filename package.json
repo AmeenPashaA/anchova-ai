@@ -17,6 +17,12 @@
     "db:generate": "npm run db:generate -w server",
     "db:migrate": "npm run db:migrate -w server",
     "db:push": "npm run db:push -w server",
+    "db:backup": "bash scripts/db-backup.sh",
+    "seed:demo": "node scripts/seed-demo-user.mjs",
+    "seed:demo-data": "node scripts/seed-demo-data.mjs",
+    "portfolio:shots": "node scripts/capture-portfolio-screenshots.mjs",
+    "portfolio:video": "node scripts/record-portfolio-demo.mjs",
+    "portfolio:video:1440": "VIEWPORT_W=1440 VIEWPORT_H=900 OUT_NAME=documind-walkthrough-1440x900.mp4 WORK_DIR=_work-1440 node scripts/record-portfolio-demo.mjs",
     "setup:db": "bash scripts/setup-postgres.sh"
   },
   "dependencies": {
@@ -24,7 +30,9 @@
     "pg": "^8.14.1"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^9.1.2",
+    "puppeteer-core": "^26.1.0",
+    "puppeteer-screen-recorder": "^3.0.6"
   },
   "engines": {
     "node": ">=20"

@@ -1,7 +1,9 @@
 import axios from "axios";
 import { ApiError } from "./errors";
+import { notifyError } from "./feedback";
 
 const TOKEN_KEY = "documind_token";
+let lastCreditsToastAt = 0;
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "/api",
@@ -16,6 +18,12 @@ api.interceptors.request.use((config) => {
     }
   } catch {
     // ignore
+  }
+  // Let the browser set multipart boundaries for FormData uploads.
+  if (typeof FormData !== "undefined" && config.data instanceof FormData) {
+    if (config.headers && "Content-Type" in config.headers) {
+      delete (config.headers as Record<string, unknown>)["Content-Type"];
+    }
   }
   return config;
 });
@@ -33,7 +41,11 @@ api.interceptors.response.use(
 
     if (status === 401) {
       try {
-        if (localStorage.getItem(TOKEN_KEY) && code && ["TOKEN_EXPIRED", "TOKEN_INVALID"].includes(code)) {
+        if (
+          localStorage.getItem(TOKEN_KEY) &&
+          code &&
+          ["TOKEN_EXPIRED", "TOKEN_INVALID", "ACCOUNT_DISABLED"].includes(code)
+        ) {
           localStorage.removeItem(TOKEN_KEY);
         }
       } catch {
@@ -41,10 +53,24 @@ api.interceptors.response.use(
       }
     }
 
+    const creditsCode =
+      code === "INSUFFICIENT_CREDITS" ||
+      (data?.details &&
+        typeof data.details === "object" &&
+        (data.details as { code?: string }).code === "INSUFFICIENT_CREDITS");
+
+    if (status === 402 || creditsCode) {
+      const now = Date.now();
+      if (now - lastCreditsToastAt > 2500) {
+        lastCreditsToastAt = now;
+        notifyError(`${message} Open Billing to top up or upgrade.`);
+      }
+    }
+
     return Promise.reject(
       new ApiError(message, {
         status,
-        code,
+        code: code || (creditsCode ? "INSUFFICIENT_CREDITS" : undefined),
         details: data?.details,
       }),
     );
@@ -58,6 +84,11 @@ export type User = {
   id: string;
   email: string;
   name: string;
+  avatarUrl?: string | null;
+  role?: "USER" | "ADMIN";
+  plan?: "BASIC" | "PREMIUM";
+  creditBalance?: number;
+  disabledAt?: string | null;
   createdAt: string;
 };
 

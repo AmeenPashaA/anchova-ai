@@ -19,3 +19,8 @@ export async function create(req: Request, res: Response) {
   });
   res.status(201).json({ success: true, data: { pack } });
 }
+
+export async function remove(req: Request, res: Response) {
+  await evidenceService.deletePack(req.user!.id, req.params.id);
+  res.json({ success: true, data: { deleted: true } });
+}

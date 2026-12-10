@@ -13,3 +13,9 @@ alwaysApply: true
 - Never commit `.env`, credentials, or files under `uploads/`.
 - UI brand: use `client/src/brand` (`tokens.ts`, `<BrandTokens />`, `<DocuMindLogo />`). No hardcoded hex in features. See `docs/BRAND.md`.
 - When changing API/schema/behavior, update Swagger, `docs/`, and README in the same change (keep positioning vs ChatGPT/Grok accurate).
+- Prefer `logger` over `console.*`; backups via `npm run db:backup`; demo user via `npm run seed:demo`.
+- Follow `docs/CODE-PATTERNS.md` (routes → controller → service → schema).
+- Follow `docs/UI-CONVENTIONS.md`: short primary nav + More menu; Lucide on eyebrows/actions/empty states; quiet toasts (milestones/errors only); confirms only for destructive actions; wire UI CRUD when the API supports it.
+- Grounded Campaigns stay document-synced (RAG compose + brand kit + recipients). Prefer Resend/SMTP when env is set; always write CampaignSendLog. Do not add ESP analytics unless asked.
+- Credits: Basic/Premium wallet via `billing` module; meter OpenRouter work with `withCredits` / `assertAndConsume`; demo upgrade/top-up only unless asked for Stripe.
+- Operator admin: `ADMIN_EMAILS` → role ADMIN; `/api/admin` + `/app/admin` for user/plan/credits/disable — not full RBAC.

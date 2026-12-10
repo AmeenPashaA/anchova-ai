@@ -4,6 +4,8 @@ import { env } from "../../config/env.js";
 import { AppError } from "../../utils/AppError.js";
 import { answerQuestion, streamAnswerQuestion } from "../../services/rag.service.js";
 import { logActivity } from "../../services/activity.service.js";
+import { logger } from "../../utils/logger.js";
+import { assertAndConsume, refundCredits, withCredits } from "../billing/credits.service.js";
 
 async function getOwnedDocument(documentId: string, userId: string) {
   const doc = await prisma.document.findFirst({ where: { id: documentId, userId } });
@@ -29,7 +31,7 @@ export async function getChatHistory(userId: string, documentId: string) {
     });
   } catch (err) {
     if (err instanceof AppError) throw err;
-    console.error("getChatHistory failed", err);
+    logger.error("getChatHistory failed", err);
     throw new AppError("Unable to load chat history", 500);
   }
 }
@@ -44,51 +46,55 @@ export async function askQuestion(
     const doc = await getOwnedDocument(documentId, userId);
     assertReady(doc);
 
-    const userMessage = await prisma.chatMessage.create({
-      data: {
+    const { result } = await withCredits(userId, "chat", { documentId }, async () => {
+      const userMessage = await prisma.chatMessage.create({
+        data: {
+          documentId,
+          role: "user",
+          content: question,
+          strictMode,
+        },
+      });
+
+      let ragResult;
+      try {
+        ragResult = await answerQuestion(documentId, question, strictMode);
+      } catch (ragErr) {
+        logger.error("RAG failed", ragErr);
+        await prisma.chatMessage.delete({ where: { id: userMessage.id } }).catch(() => undefined);
+        throw new AppError(
+          "Unable to generate an answer right now. Check your OpenRouter key and try again.",
+          502,
+        );
+      }
+
+      const assistantMessage = await prisma.chatMessage.create({
+        data: {
+          documentId,
+          role: "assistant",
+          content: ragResult.answer,
+          citations: ragResult.citations as object[],
+          confidenceScore: ragResult.confidenceScore,
+          grounded: ragResult.grounded,
+          retrievalMeta: ragResult.retrievalMeta as object,
+          strictMode,
+        },
+      });
+
+      await logActivity({
+        userId,
         documentId,
-        role: "user",
-        content: question,
-        strictMode,
-      },
+        type: "chat_answer",
+        summary: `Asked: ${question.slice(0, 80)}`,
+      });
+
+      return { userMessage, assistantMessage };
     });
 
-    let result;
-    try {
-      result = await answerQuestion(documentId, question, strictMode);
-    } catch (ragErr) {
-      console.error("RAG failed", ragErr);
-      await prisma.chatMessage.delete({ where: { id: userMessage.id } }).catch(() => undefined);
-      throw new AppError(
-        "Unable to generate an answer right now. Check your OpenRouter key and try again.",
-        502,
-      );
-    }
-
-    const assistantMessage = await prisma.chatMessage.create({
-      data: {
-        documentId,
-        role: "assistant",
-        content: result.answer,
-        citations: result.citations as object[],
-        confidenceScore: result.confidenceScore,
-        grounded: result.grounded,
-        retrievalMeta: result.retrievalMeta as object,
-        strictMode,
-      },
-    });
-
-    await logActivity({
-      userId,
-      documentId,
-      type: "chat_answer",
-      summary: `Asked: ${question.slice(0, 80)}`,
-    });
-
-    return { userMessage, assistantMessage };
+    return result;
   } catch (err) {
     if (err instanceof AppError) throw err;
-    console.error("askQuestion failed", err);
+    logger.error("askQuestion failed", err);
     throw new AppError("Unable to process your question", 500);
   }
 }
@@ -117,28 +123,37 @@ export async function regenerateAnswer(
     throw new AppError("Could not find the original question to regenerate", 400);
   }
 
-  const result = await answerQuestion(documentId, userMsg.content, strictMode);
-  const updated = await prisma.chatMessage.update({
-    where: { id: assistantMessageId },
-    data: {
-      content: result.answer,
-      citations: result.citations as object[],
-      confidenceScore: result.confidenceScore,
-      grounded: result.grounded,
-      retrievalMeta: result.retrievalMeta as object,
-      strictMode,
-      feedback: null,
-    },
-  });
-
-  await logActivity({
+  const { result } = await withCredits(
     userId,
-    documentId,
-    type: "chat_regenerate",
-    summary: `Regenerated answer for: ${userMsg.content.slice(0, 80)}`,
-  });
+    "chat_regenerate",
+    { documentId, messageId: assistantMessageId },
+    async () => {
+      const ragResult = await answerQuestion(documentId, userMsg.content, strictMode);
+      const updated = await prisma.chatMessage.update({
+        where: { id: assistantMessageId },
+        data: {
+          content: ragResult.answer,
+          citations: ragResult.citations as object[],
+          confidenceScore: ragResult.confidenceScore,
+          grounded: ragResult.grounded,
+          retrievalMeta: ragResult.retrievalMeta as object,
+          strictMode,
+          feedback: null,
+        },
+      });
 
-  return updated;
+      await logActivity({
+        userId,
+        documentId,
+        type: "chat_regenerate",
+        summary: `Regenerated answer for: ${userMsg.content.slice(0, 80)}`,
+      });
+
+      return updated;
+    },
+  );
+
+  return result;
 }
 
 export async function askQuestionStream(
@@ -150,6 +165,23 @@ export async function askQuestionStream(
 ) {
   const doc = await getOwnedDocument(documentId, userId);
   assertReady(doc);
+
+  let consumed = false;
+  try {
+    await assertAndConsume(userId, "chat", { documentId, stream: true });
+    consumed = true;
+  } catch (err) {
+    if (err instanceof AppError && err.statusCode === 402) {
+      res.status(402).json({
+        success: false,
+        message: err.message,
+        code: "INSUFFICIENT_CREDITS",
+        details: err.details,
+      });
+      return;
+    }
+    throw err;
+  }
 
   const userMessage = await prisma.chatMessage.create({
     data: {
@@ -196,7 +228,10 @@ export async function askQuestionStream(
     });
     res.end();
   } catch (err) {
-    console.error("askQuestionStream failed", err);
+    logger.error("askQuestionStream failed", err);
+    if (consumed) {
+      await refundCredits(userId, "chat", { documentId, stream: true }).catch(() => undefined);
+    }
     await prisma.chatMessage.delete({ where: { id: userMessage.id } }).catch(() => undefined);
     writeEvent("error", {
       message: "Unable to generate an answer right now. Check your OpenRouter key and try again.",
@@ -227,7 +262,7 @@ export async function setMessageFeedback(
     });
   } catch (err) {
     if (err instanceof AppError) throw err;
-    console.error("setMessageFeedback failed", err);
+    logger.error("setMessageFeedback failed", err);
     throw new AppError("Unable to save feedback", 500);
   }
 }

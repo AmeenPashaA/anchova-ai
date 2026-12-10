@@ -3,6 +3,7 @@ import { MulterError } from "multer";
 import { ZodError } from "zod";
 import { AppError } from "../utils/AppError.js";
 import { env } from "../config/env.js";
+import { logger } from "../utils/logger.js";
 
 type PrismaLikeError = {
   code?: string;
@@ -80,7 +81,7 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     }
   }
 
-  console.error("[unhandled]", err);
+  logger.error("[unhandled]", err);
 
   return res.status(500).json({
     success: false,

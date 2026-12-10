@@ -12,6 +12,9 @@ import {
   Star,
   Pin,
   Tags,
+  Library,
+  Pencil,
+  SearchX,
 } from "lucide-react";
 import api, { type DocumentItem } from "../lib/api";
 import { Button } from "../components/ui/Button";
@@ -19,6 +22,8 @@ import { Spinner } from "../components/ui/Spinner";
 import { ErrorBanner } from "../components/ui/ErrorBanner";
 import { cn } from "../lib/cn";
 import { getErrorMessage } from "../lib/errors";
+import { confirmAction, notifyError, notifySuccess } from "../lib/feedback";
+import Swal from "sweetalert2";
 
 type StatusFilter = "ALL" | DocumentItem["status"];
 
@@ -98,6 +103,7 @@ export function LibraryPage() {
 
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
       setError("Only PDF files are allowed");
+      notifyError("Only PDF files are allowed");
       return;
     }
 
@@ -106,12 +112,13 @@ export function LibraryPage() {
     try {
       const form = new FormData();
       form.append("file", file);
-      await api.post("/documents", form, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      await api.post("/documents", form);
       await load();
+      notifySuccess("PDF uploaded — indexing will start shortly.");
     } catch (err) {
-      setError(getErrorMessage(err, "Upload failed"));
+      const message = getErrorMessage(err, "Upload failed");
+      setError(message);
+      notifyError(message);
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -119,12 +126,21 @@ export function LibraryPage() {
   }
 
   async function onDelete(id: string) {
-    if (!confirm("Delete this document and its chat history?")) return;
+    const ok = await confirmAction({
+      title: "Delete document?",
+      text: "This also removes chat history, notes, and embeddings for the file.",
+      confirmText: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await api.delete(`/documents/${id}`);
       setDocuments((prev) => prev.filter((d) => d.id !== id));
+      notifySuccess("Document deleted.");
     } catch (err) {
-      setError(getErrorMessage(err, "Delete failed"));
+      const message = getErrorMessage(err, "Delete failed");
+      setError(message);
+      notifyError(message);
     }
   }
 
@@ -177,13 +193,23 @@ export function LibraryPage() {
   }
 
   async function onBulkDelete() {
-    if (!selected.length || !confirm(`Delete ${selected.length} documents?`)) return;
+    if (!selected.length) return;
+    const ok = await confirmAction({
+      title: `Delete ${selected.length} documents?`,
+      text: "Chat history and embeddings for these files will be removed.",
+      confirmText: "Delete all",
+      danger: true,
+    });
+    if (!ok) return;
     try {
       await api.post("/documents/bulk-delete", { documentIds: selected });
       setDocuments((prev) => prev.filter((d) => !selected.includes(d.id)));
       setSelected([]);
+      notifySuccess("Selected documents deleted.");
     } catch (err) {
-      setError(getErrorMessage(err, "Bulk delete failed"));
+      const message = getErrorMessage(err, "Bulk delete failed");
+      setError(message);
+      notifyError(message);
     }
   }
 
@@ -215,10 +241,44 @@ export function LibraryPage() {
     }
   }
 
+  async function onRename(doc: DocumentItem) {
+    const result = await Swal.fire({
+      title: "Rename document",
+      input: "text",
+      inputValue: doc.title,
+      showCancelButton: true,
+      confirmButtonText: "Save",
+      cancelButtonText: "Cancel",
+      buttonsStyling: false,
+      customClass: {
+        popup: "dm-swal",
+        title: "dm-swal-title",
+        confirmButton: "dm-swal-confirm",
+        cancelButton: "dm-swal-cancel",
+        actions: "dm-swal-actions",
+      },
+      inputValidator: (value) => (!value?.trim() ? "Title is required" : undefined),
+    });
+    const next = typeof result.value === "string" ? result.value.trim() : "";
+    if (!result.isConfirmed || !next || next === doc.title) return;
+    try {
+      const res = await api.patch(`/documents/${doc.id}`, { title: next });
+      setDocuments((prev) => prev.map((d) => (d.id === doc.id ? res.data.data.document : d)));
+    } catch (err) {
+      const message = getErrorMessage(err, "Could not rename document");
+      setError(message);
+      notifyError(message);
+    }
+  }
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
+          <p className="mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-tide-700">
+            <Library className="h-3.5 w-3.5" />
+            Private corpus
+          </p>
           <h1 className="font-display text-4xl font-700 tracking-tight text-ink-950">Library</h1>
           <p className="mt-2 max-w-xl text-sm text-ink-700/75">
             Private PDF workspace with tags, favorites, grounded chat, playbooks, deadlines, and
@@ -229,9 +289,11 @@ export function LibraryPage() {
           {selected.length > 0 ? (
             <>
               <Button variant="ghost" onClick={() => void onBulkFavorite()}>
+                <Star className="h-4 w-4" />
                 Favorite {selected.length}
               </Button>
               <Button variant="ghost" onClick={() => void onBulkDelete()}>
+                <Trash2 className="h-4 w-4" />
                 Delete {selected.length}
               </Button>
             </>
@@ -273,12 +335,7 @@ export function LibraryPage() {
             <button
               type="button"
               onClick={() => setFavoritesOnly((v) => !v)}
-              className={cn(
-                "inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-wider transition",
-                favoritesOnly
-                  ? "bg-ink-900 text-foam-50"
-                  : "border border-ink-800/10 bg-white/70 text-ink-700 hover:border-tide-500/30",
-              )}
+              className={cn("chip", favoritesOnly && "chip-active")}
             >
               <Star className="h-3.5 w-3.5" />
               Favorites
@@ -288,12 +345,7 @@ export function LibraryPage() {
                 key={status}
                 type="button"
                 onClick={() => setStatusFilter(status)}
-                className={cn(
-                  "rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-wider transition",
-                  statusFilter === status
-                    ? "bg-ink-900 text-foam-50"
-                    : "border border-ink-800/10 bg-white/70 text-ink-700 hover:border-tide-500/30",
-                )}
+                className={cn("chip", statusFilter === status && "chip-active")}
               >
                 {status === "ALL" ? "All" : status.toLowerCase()}
               </button>
@@ -310,7 +362,7 @@ export function LibraryPage() {
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="surface flex w-full flex-col items-center justify-center gap-3 border-dashed px-6 py-20 text-center transition hover:border-tide-500/40"
+          className="surface flex w-full flex-col items-center justify-center gap-3 border-dashed px-6 py-20 text-center transition duration-200 hover:border-tide-500/45 hover:bg-white/85 hover:shadow-md"
         >
           <FileUp className="h-8 w-8 text-tide-600" />
           <div>
@@ -319,8 +371,9 @@ export function LibraryPage() {
           </div>
         </button>
       ) : filtered.length === 0 ? (
-        <div className="surface px-6 py-12 text-center text-sm text-ink-700/70">
-          No documents match your search or filter.
+        <div className="surface flex flex-col items-center gap-2 px-6 py-12 text-center">
+          <SearchX className="h-7 w-7 text-ink-700/40" />
+          <p className="text-sm text-ink-700/70">No documents match your search or filter.</p>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
@@ -330,11 +383,22 @@ export function LibraryPage() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.04 }}
-              className="surface flex flex-col p-5"
+              className="surface-interactive flex flex-col p-5"
             >
               <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h2 className="font-display text-xl font-700 text-ink-950">{doc.title}</h2>
+                <div className="min-w-0">
+                  <div className="flex items-start gap-1.5">
+                    <h2 className="font-display text-xl font-700 text-ink-950">{doc.title}</h2>
+                    <button
+                      type="button"
+                      onClick={() => void onRename(doc)}
+                      className="icon-btn mt-1 shrink-0"
+                      aria-label="Rename document"
+                      title="Rename"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                   <p className="mt-1 text-xs text-ink-700/60">
                     {formatBytes(doc.fileSize)}
                     {doc.pageCount ? ` · ${doc.pageCount} pages` : ""}
@@ -352,8 +416,9 @@ export function LibraryPage() {
                   <button
                     type="button"
                     onClick={() => void onTogglePin(doc)}
-                    className="rounded-lg p-1.5 hover:bg-ink-900/5"
+                    className="icon-btn"
                     aria-label="Toggle pin"
+                    title={doc.isPinned ? "Unpin" : "Pin"}
                   >
                     <Pin
                       className={cn(
@@ -365,8 +430,9 @@ export function LibraryPage() {
                   <button
                     type="button"
                     onClick={() => void onToggleFavorite(doc)}
-                    className="rounded-lg p-1.5 hover:bg-ink-900/5"
+                    className="icon-btn"
                     aria-label="Toggle favorite"
+                    title={doc.isFavorite ? "Unfavorite" : "Favorite"}
                   >
                     <Star
                       className={cn(

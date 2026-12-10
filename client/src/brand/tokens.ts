@@ -9,7 +9,7 @@ export const brand = {
   product: "DocuMind AI",
   tagline: "Ask your documents.",
   description:
-    "Private RAG for workplace PDFs — grounded answers, evidence scores, structured insights, and policy compare. Not another open-web chatbot.",
+    "Private RAG workspace for workplace PDFs — grounded answers, diligence playbooks, evidence packs, grounded campaigns, and metered Basic/Premium credits. Not another open-web chatbot.",
 } as const;
 
 /** Core palette — Tide (insight) + Ink (authority) + Ember (warmth) + Foam (paper) */

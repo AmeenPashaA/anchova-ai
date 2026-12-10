@@ -1,5 +1,6 @@
 import { OpenAIEmbeddings } from "@langchain/openai";
 import { env } from "../config/env.js";
+import { logger } from "../utils/logger.js";
 
 let embeddingsSingleton: OpenAIEmbeddings | null = null;
 
@@ -25,7 +26,7 @@ export async function embedTexts(texts: string[]): Promise<number[][]> {
   try {
     return await getEmbeddings().embedDocuments(texts);
   } catch (err) {
-    console.error("embedTexts failed", err);
+    logger.error("embedTexts failed", err);
     throw new Error("Failed to generate document embeddings. Check OPENROUTER_API_KEY.");
   }
 }
@@ -34,7 +35,7 @@ export async function embedQuery(text: string): Promise<number[]> {
   try {
     return await getEmbeddings().embedQuery(text);
   } catch (err) {
-    console.error("embedQuery failed", err);
+    logger.error("embedQuery failed", err);
     throw new Error("Failed to embed question. Check OPENROUTER_API_KEY.");
   }
 }

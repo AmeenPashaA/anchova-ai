@@ -31,6 +31,29 @@ export async function createCollection(
   return collection;
 }
 
+export async function updateCollection(
+  userId: string,
+  id: string,
+  input: { name?: string; description?: string | null },
+) {
+  const row = await prisma.collection.findFirst({ where: { id, userId } });
+  if (!row) throw new AppError("Collection not found", 404);
+
+  return prisma.collection.update({
+    where: { id },
+    data: {
+      ...(input.name !== undefined ? { name: input.name } : {}),
+      ...(input.description !== undefined ? { description: input.description } : {}),
+    },
+    include: {
+      documents: {
+        include: { document: { select: { id: true, title: true, status: true } } },
+      },
+      _count: { select: { documents: true } },
+    },
+  });
+}
+
 export async function deleteCollection(userId: string, id: string) {
   const row = await prisma.collection.findFirst({ where: { id, userId } });
   if (!row) throw new AppError("Collection not found", 404);

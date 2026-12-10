@@ -16,6 +16,8 @@ import {
   scoreDocumentHealth,
 } from "../../services/redflags.service.js";
 import { logActivity } from "../../services/activity.service.js";
+import { logger } from "../../utils/logger.js";
+import { assertAndConsume, refundCredits, withCredits } from "../billing/credits.service.js";
 
 const documentSelect = {
   id: true,
@@ -58,7 +60,7 @@ export async function listDocuments(userId: string) {
     });
   } catch (err) {
     if (err instanceof AppError) throw err;
-    console.error("listDocuments failed", err);
+    logger.error("listDocuments failed", err);
     throw new AppError("Unable to load documents", 500);
   }
 }
@@ -73,7 +75,7 @@ export async function getDocument(userId: string, documentId: string) {
     return doc;
   } catch (err) {
     if (err instanceof AppError) throw err;
-    console.error("getDocument failed", err);
+    logger.error("getDocument failed", err);
     throw new AppError("Unable to load document", 500);
   }
 }
@@ -100,13 +102,13 @@ export async function createDocument(input: {
     });
 
     void processDocument(doc.id).catch((err) => {
-      console.error(`Failed processing document ${doc.id}`, err);
+      logger.error(`Failed processing document ${doc.id}`, err);
     });
 
     return doc;
   } catch (err) {
     if (err instanceof AppError) throw err;
-    console.error("createDocument failed", err);
+    logger.error("createDocument failed", err);
     throw new AppError("Unable to save uploaded document", 500);
   }
 }
@@ -129,7 +131,7 @@ export async function retryDocument(userId: string, documentId: string) {
   });
 
   void processDocument(documentId).catch((err) => {
-    console.error(`Failed reprocessing document ${documentId}`, err);
+    logger.error(`Failed reprocessing document ${documentId}`, err);
   });
 
   return getDocument(userId, documentId);
@@ -142,19 +144,22 @@ export async function regenerateInsights(userId: string, documentId: string) {
   }
 
   try {
-    const insights = await generateDocumentInsights(documentId, doc.title);
-    await prisma.document.update({
-      where: { id: documentId },
-      data: {
-        summary: insights.summary,
-        suggestedQuestions: insights.suggestedQuestions,
-        structuredInsights: insights.structuredInsights,
-      },
+    const { result } = await withCredits(userId, "insights", { documentId }, async () => {
+      const insights = await generateDocumentInsights(documentId, doc.title);
+      await prisma.document.update({
+        where: { id: documentId },
+        data: {
+          summary: insights.summary,
+          suggestedQuestions: insights.suggestedQuestions,
+          structuredInsights: insights.structuredInsights,
+        },
+      });
+      return getDocument(userId, documentId);
     });
-    return getDocument(userId, documentId);
+    return result;
   } catch (err) {
     if (err instanceof AppError) throw err;
-    console.error("regenerateInsights failed", err);
+    logger.error("regenerateInsights failed", err);
     throw new AppError("Unable to regenerate insights", 502);
   }
 }
@@ -204,42 +209,50 @@ export async function listChunks(userId: string, documentId: string) {
 export async function autoTagDocument(userId: string, documentId: string) {
   const doc = await assertOwnedDocument(documentId, userId);
   if (doc.status !== "READY") throw new AppError("Document must be READY", 409);
-  const suggested = await suggestTags(documentId, doc.title);
-  const existing = Array.isArray(doc.tags) ? (doc.tags as string[]) : [];
-  const merged = [...new Set([...existing, ...suggested])].slice(0, 20);
-  await prisma.document.update({
-    where: { id: documentId },
-    data: { tags: merged },
+
+  const { result } = await withCredits(userId, "auto_tag", { documentId }, async () => {
+    const suggested = await suggestTags(documentId, doc.title);
+    const existing = Array.isArray(doc.tags) ? (doc.tags as string[]) : [];
+    const merged = [...new Set([...existing, ...suggested])].slice(0, 20);
+    await prisma.document.update({
+      where: { id: documentId },
+      data: { tags: merged },
+    });
+    await logActivity({
+      userId,
+      documentId,
+      type: "auto_tag",
+      summary: `Auto-tagged “${doc.title}” (${suggested.length} suggestions)`,
+    });
+    return getDocument(userId, documentId);
   });
-  await logActivity({
-    userId,
-    documentId,
-    type: "auto_tag",
-    summary: `Auto-tagged “${doc.title}” (${suggested.length} suggestions)`,
-  });
-  return getDocument(userId, documentId);
+  return result;
 }
 
 export async function runRedFlagScan(userId: string, documentId: string) {
   const doc = await assertOwnedDocument(documentId, userId);
   if (doc.status !== "READY") throw new AppError("Document must be READY", 409);
-  const flags = await extractRedFlags(documentId, doc.title);
-  const sensitivity = doc.sensitivityReport as { findingCount?: number } | null;
-  const healthScore = scoreDocumentHealth({
-    redFlagCount: flags.length,
-    sensitivityFindingCount: sensitivity?.findingCount || 0,
+
+  const { result } = await withCredits(userId, "red_flags", { documentId }, async () => {
+    const flags = await extractRedFlags(documentId, doc.title);
+    const sensitivity = doc.sensitivityReport as { findingCount?: number } | null;
+    const healthScore = scoreDocumentHealth({
+      redFlagCount: flags.length,
+      sensitivityFindingCount: sensitivity?.findingCount || 0,
+    });
+    await prisma.document.update({
+      where: { id: documentId },
+      data: { redFlags: flags, healthScore },
+    });
+    await logActivity({
+      userId,
+      documentId,
+      type: "red_flag_scan",
+      summary: `Red-flag scan on “${doc.title}” found ${flags.length} flags`,
+    });
+    return getDocument(userId, documentId);
   });
-  await prisma.document.update({
-    where: { id: documentId },
-    data: { redFlags: flags, healthScore },
-  });
-  await logActivity({
-    userId,
-    documentId,
-    type: "red_flag_scan",
-    summary: `Red-flag scan on “${doc.title}” found ${flags.length} flags`,
-  });
-  return getDocument(userId, documentId);
+  return result;
 }
 
 export async function bulkUpdateDocuments(
@@ -290,15 +303,18 @@ export async function regenerateGlossary(userId: string, documentId: string) {
     throw new AppError("Document must be ready before extracting glossary", 409);
   }
   try {
-    const terms = await extractGlossary(documentId, doc.title);
-    await prisma.document.update({
-      where: { id: documentId },
-      data: { glossary: terms },
+    const { result } = await withCredits(userId, "glossary", { documentId }, async () => {
+      const terms = await extractGlossary(documentId, doc.title);
+      await prisma.document.update({
+        where: { id: documentId },
+        data: { glossary: terms },
+      });
+      return getDocument(userId, documentId);
     });
-    return getDocument(userId, documentId);
+    return result;
   } catch (err) {
     if (err instanceof AppError) throw err;
-    console.error("regenerateGlossary failed", err);
+    logger.error("regenerateGlossary failed", err);
     throw new AppError("Unable to extract glossary", 502);
   }
 }
@@ -309,15 +325,18 @@ export async function runSensitivityScan(userId: string, documentId: string) {
     throw new AppError("Document must be ready before sensitivity scan", 409);
   }
   try {
-    const report = await scanDocumentSensitivity(documentId);
-    await prisma.document.update({
-      where: { id: documentId },
-      data: { sensitivityReport: report },
+    const { result } = await withCredits(userId, "sensitivity", { documentId }, async () => {
+      const report = await scanDocumentSensitivity(documentId);
+      await prisma.document.update({
+        where: { id: documentId },
+        data: { sensitivityReport: report },
+      });
+      return getDocument(userId, documentId);
     });
-    return getDocument(userId, documentId);
+    return result;
   } catch (err) {
     if (err instanceof AppError) throw err;
-    console.error("runSensitivityScan failed", err);
+    logger.error("runSensitivityScan failed", err);
     throw new AppError("Unable to run sensitivity scan", 500);
   }
 }
@@ -327,8 +346,12 @@ export async function processDocument(documentId: string) {
   if (!doc) return;
 
   const filePath = path.join(uploadAbsolutePath, doc.fileName);
+  let consumed = false;
 
   try {
+    await assertAndConsume(doc.userId, "document_ingest", { documentId });
+    consumed = true;
+
     await prisma.document.update({
       where: { id: documentId },
       data: { status: "PROCESSING", errorMessage: null },
@@ -378,7 +401,7 @@ export async function processDocument(documentId: string) {
       suggestedQuestions = insights.suggestedQuestions;
       structuredInsights = insights.structuredInsights;
     } catch (insightErr) {
-      console.error(`Insights generation failed for ${documentId}`, insightErr);
+      logger.error(`Insights generation failed for ${documentId}`, insightErr);
       summary = "Document indexed successfully. Summary could not be generated yet.";
       suggestedQuestions = [
         "What are the main topics covered?",
@@ -400,8 +423,24 @@ export async function processDocument(documentId: string) {
       },
     });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Processing failed";
-    console.error(`processDocument ${documentId}:`, message);
+    if (consumed) {
+      await refundCredits(doc.userId, "document_ingest", { documentId }).catch((refundErr) => {
+        logger.error(`Refund after ingest failure ${documentId}`, refundErr);
+      });
+    }
+
+    const insufficient =
+      error instanceof AppError &&
+      (error.details as { code?: string } | undefined)?.code === "INSUFFICIENT_CREDITS";
+    const message = insufficient
+      ? "Not enough credits to index this PDF. Top up or upgrade on Billing."
+      : error instanceof Error
+        ? error.message
+        : "Processing failed";
+    logger.error(
+      `processDocument ${documentId}: ${message}`,
+      error instanceof Error ? error.stack : error,
+    );
     try {
       await prisma.document.update({
         where: { id: documentId },
@@ -411,7 +450,7 @@ export async function processDocument(documentId: string) {
         },
       });
     } catch (updateErr) {
-      console.error(`Failed to mark document ${documentId} as FAILED`, updateErr);
+      logger.error(`Failed to mark document ${documentId} as FAILED`, updateErr);
     }
   }
 }
@@ -430,7 +469,7 @@ export async function deleteDocument(userId: string, documentId: string) {
     }
   } catch (err) {
     if (err instanceof AppError) throw err;
-    console.error("deleteDocument failed", err);
+    logger.error("deleteDocument failed", err);
     throw new AppError("Unable to delete document", 500);
   }
 }

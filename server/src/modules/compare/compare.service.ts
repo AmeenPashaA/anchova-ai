@@ -1,6 +1,8 @@
 import { prisma } from "../../config/prisma.js";
 import { AppError } from "../../utils/AppError.js";
 import { compareDocumentsAnswer } from "../../services/rag.service.js";
+import { logger } from "../../utils/logger.js";
+import { withCredits } from "../billing/credits.service.js";
 
 async function getOwnedReady(documentId: string, userId: string) {
   const doc = await prisma.document.findFirst({
@@ -45,35 +47,42 @@ export async function compareDocuments(
   ]);
 
   try {
-    const result = await compareDocumentsAnswer({
-      documentA,
-      documentB,
-      question: input.question,
-      strictMode: input.strictMode,
-    });
+    const { result: exchange } = await withCredits(
+      userId,
+      "compare",
+      { documentAId: documentA.id, documentBId: documentB.id },
+      async () => {
+        const result = await compareDocumentsAnswer({
+          documentA,
+          documentB,
+          question: input.question,
+          strictMode: input.strictMode,
+        });
 
-    const exchange = await prisma.compareExchange.create({
-      data: {
-        userId,
-        documentAId: documentA.id,
-        documentBId: documentB.id,
-        question: input.question,
-        answer: result.answer,
-        citations: result.citations as object[],
-        confidenceScore: result.confidenceScore,
-        grounded: result.grounded,
-        retrievalMeta: result.retrievalMeta as object,
+        return prisma.compareExchange.create({
+          data: {
+            userId,
+            documentAId: documentA.id,
+            documentBId: documentB.id,
+            question: input.question,
+            answer: result.answer,
+            citations: result.citations as object[],
+            confidenceScore: result.confidenceScore,
+            grounded: result.grounded,
+            retrievalMeta: result.retrievalMeta as object,
+          },
+          include: {
+            documentA: { select: { id: true, title: true } },
+            documentB: { select: { id: true, title: true } },
+          },
+        });
       },
-      include: {
-        documentA: { select: { id: true, title: true } },
-        documentB: { select: { id: true, title: true } },
-      },
-    });
+    );
 
     return exchange;
   } catch (err) {
     if (err instanceof AppError) throw err;
-    console.error("compareDocuments failed", err);
+    logger.error("compareDocuments failed", err);
     throw new AppError("Unable to compare documents right now", 502);
   }
 }

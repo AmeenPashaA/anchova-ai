@@ -1,26 +1,36 @@
 # Architecture
 
-## Modules
+## Pattern
 
-| Area | Routes |
-|------|--------|
-| Dashboard | `/api/dashboard` |
-| Hubs | `/api/hubs/intelligence` |
-| Collections | `/api/collections` |
-| Custom playbooks | `/api/custom-playbooks` |
-| Activity | `/api/activity`, `/api/activity/questions` |
-| Saved searches | `/api/saved-searches` |
-| Documents | upload, meta, glossary, sensitivity, red-flags, auto-tag, chunks, open, bulk |
-| Chat | ask / stream / feedback / regenerate |
-| Compare | list / templates / create |
-| Search | semantic / keyword / collection-scoped |
-| Playbooks / Bookmarks / Evidence / Deadlines | as before |
+See [`CODE-PATTERNS.md`](CODE-PATTERNS.md) — routes → controller → service → schema; shared RAG in `services/`.  
+UI icons + CRUD expectations: [`UI-CONVENTIONS.md`](UI-CONVENTIONS.md).
 
-## Schema v6
+## Flow
 
-Document: `isPinned`, `lastOpenedAt`, `redFlags`, `healthScore`  
-New tables: `Collection`, `CollectionDocument`, `CustomPlaybook`, `ActivityEvent`, `SavedSearch`
+```mermaid
+flowchart TD
+  upload[Upload PDF] --> extract[Extract + chunk]
+  extract --> embed[OpenRouter embeddings]
+  embed --> store[Postgres + pgvector]
+  store --> insights[Summary + structured insights]
+  ask[Chat / playbook / search] --> qEmbed[Embed query]
+  qEmbed --> search[Similarity / keyword]
+  search --> gate[Grounding gate]
+  gate -->|pass| llm[LLM + citations]
+  gate -->|fail + strict| refuse[Refuse]
+  llm --> persist[Messages / runs / evidence]
+```
 
-## RAG knobs
+## Cross-cutting
 
-`RAG_TOP_K`, `RAG_MAX_DISTANCE`, `RAG_STRICT_DEFAULT`
+| Concern | Implementation |
+|---------|----------------|
+| Errors | `AppError` + `errorHandler` (no stack leak in prod) |
+| Logs | `utils/logger.ts` → `logs/documind-YYYY-MM-DD.log` |
+| Schema | `sqlScripts/` + `"SchemaVersion"` (current **7**) |
+| Backups | `npm run db:backup` → `dbBackups/documind-<stamp>.sql` |
+| Demo user | `npm run seed:demo` — see `DEMO-CREDENTIALS.md` |
+
+## Module map
+
+Auth · Documents · Notes · Chat · Compare · Search · Dashboard · Hubs · Collections · Playbooks · Custom playbooks · Bookmarks · Evidence · Activity · Saved searches · Brand kit · Recipients · Campaigns · Health

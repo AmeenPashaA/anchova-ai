@@ -16,6 +16,7 @@ type AuthContextValue = {
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => void;
+  refreshUser: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -31,6 +32,27 @@ function clearToken() {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const refreshUser = useCallback(async () => {
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!token) {
+      setUser(null);
+      return;
+    }
+    try {
+      const res = await api.get("/auth/me");
+      setUser(res.data.data.user);
+    } catch (err) {
+      if (
+        err instanceof ApiError &&
+        (err.status === 401 || err.code === "ACCOUNT_DISABLED" || err.code === "AUTH_REQUIRED")
+      ) {
+        clearToken();
+        setUser(null);
+      }
+      throw err;
+    }
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -83,8 +105,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, register, logout }),
-    [user, loading, login, register, logout],
+    () => ({ user, loading, login, register, logout, refreshUser }),
+    [user, loading, login, register, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

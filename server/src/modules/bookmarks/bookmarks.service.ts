@@ -1,5 +1,6 @@
 import { prisma } from "../../config/prisma.js";
 import { AppError } from "../../utils/AppError.js";
+import { logger } from "../../utils/logger.js";
 
 export async function listBookmarks(userId: string) {
   return prisma.answerBookmark.findMany({
@@ -59,7 +60,7 @@ export async function createBookmark(
       },
     });
   } catch (err) {
-    console.error("createBookmark failed", err);
+    logger.error("createBookmark failed", err);
     throw new AppError("Unable to bookmark answer (maybe already saved)", 409);
   }
 }

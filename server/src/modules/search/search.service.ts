@@ -5,8 +5,31 @@ import { embedQuery } from "../../services/embedding.service.js";
 import { librarySimilaritySearch } from "../../services/vector.service.js";
 import { distanceToRelevance } from "../../services/grounding.service.js";
 import { vectorLiteral } from "../../services/embedding.service.js";
+import { logger } from "../../utils/logger.js";
+import { withCredits } from "../billing/credits.service.js";
 
 export async function semanticLibrarySearch(
+  userId: string,
+  query: string,
+  topK = env.RAG_TOP_K,
+  collectionId?: string,
+) {
+  try {
+    const { result } = await withCredits(
+      userId,
+      "semantic_search",
+      { collectionId: collectionId || null },
+      async () => semanticLibrarySearchWork(userId, query, topK, collectionId),
+    );
+    return result;
+  } catch (err) {
+    if (err instanceof AppError) throw err;
+    logger.error("semanticLibrarySearch failed", err);
+    throw new AppError("Unable to search your library right now", 502);
+  }
+}
+
+async function semanticLibrarySearchWork(
   userId: string,
   query: string,
   topK = env.RAG_TOP_K,
@@ -87,7 +110,7 @@ export async function semanticLibrarySearch(
     }));
   } catch (err) {
     if (err instanceof AppError) throw err;
-    console.error("semanticLibrarySearch failed", err);
+    logger.error("semanticLibrarySearchWork failed", err);
     throw new AppError("Unable to search your library right now", 502);
   }
 }
@@ -137,7 +160,7 @@ export async function keywordLibrarySearch(
     }));
   } catch (err) {
     if (err instanceof AppError) throw err;
-    console.error("keywordLibrarySearch failed", err);
+    logger.error("keywordLibrarySearch failed", err);
     throw new AppError("Unable to run keyword search", 500);
   }
 }

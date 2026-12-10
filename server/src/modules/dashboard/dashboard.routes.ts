@@ -11,7 +11,7 @@ router.use(requireAuth);
  * /api/dashboard:
  *   get:
  *     tags: [Dashboard]
- *     summary: Workspace dashboard stats, pins, and recent activity
+ *     summary: Workspace dashboard stats, readiness, activity series, grounding, pins
  *     security:
  *       - bearerAuth: []
  */

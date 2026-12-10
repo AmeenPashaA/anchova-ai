@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { FileStack } from "lucide-react";
+import { FileStack, Download, Trash2, PackagePlus, Inbox } from "lucide-react";
 import api, { type DocumentItem } from "../lib/api";
 import { Button } from "../components/ui/Button";
 import { Spinner } from "../components/ui/Spinner";
 import { ErrorBanner } from "../components/ui/ErrorBanner";
 import { getErrorMessage } from "../lib/errors";
+import { confirmAction, notifyError, notifySuccess } from "../lib/feedback";
 
 type Pack = {
   id: string;
@@ -61,10 +62,42 @@ export function EvidencePage() {
       setLatest(pack);
       setPacks((prev) => [pack, ...prev]);
       setTitle("");
+      notifySuccess("Evidence pack built.");
     } catch (err) {
-      setError(getErrorMessage(err, "Could not build evidence pack"));
+      const message = getErrorMessage(err, "Could not build evidence pack");
+      setError(message);
+      notifyError(message);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function onSelectPack(id: string) {
+    try {
+      const res = await api.get(`/evidence-packs/${id}`);
+      setLatest(res.data.data.pack);
+    } catch (err) {
+      setError(getErrorMessage(err, "Could not load evidence pack"));
+    }
+  }
+
+  async function onDelete(id: string) {
+    const ok = await confirmAction({
+      title: "Delete evidence pack?",
+      text: "The downloadable audit JSON for this pack will be removed.",
+      confirmText: "Delete",
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await api.delete(`/evidence-packs/${id}`);
+      setPacks((prev) => prev.filter((p) => p.id !== id));
+      if (latest?.id === id) setLatest(null);
+      notifySuccess("Evidence pack deleted.");
+    } catch (err) {
+      const message = getErrorMessage(err, "Could not delete evidence pack");
+      setError(message);
+      notifyError(message);
     }
   }
 
@@ -106,8 +139,11 @@ export function EvidencePage() {
       <ErrorBanner message={error} onDismiss={() => setError("")} />
 
       {documents.length === 0 ? (
-        <div className="surface p-8 text-sm text-ink-700/75">
-          Upload and chat with a READY document first so there is evidence to pack.
+        <div className="surface flex flex-col items-center gap-3 px-6 py-12 text-center">
+          <Inbox className="h-7 w-7 text-ink-700/40" />
+          <p className="text-sm text-ink-700/75">
+            Upload and chat with a READY document first so there is evidence to pack.
+          </p>
         </div>
       ) : (
         <form onSubmit={onSubmit} className="surface space-y-4 p-6">
@@ -139,6 +175,7 @@ export function EvidencePage() {
             />
           </label>
           <Button type="submit" disabled={busy || !documentId}>
+            {busy ? <Spinner className="h-4 w-4" /> : <PackagePlus className="h-4 w-4" />}
             {busy ? "Building…" : "Build evidence pack"}
           </Button>
         </form>
@@ -150,7 +187,15 @@ export function EvidencePage() {
             <p className="text-sm font-semibold text-ink-950">{latest.title}</p>
             <p className="text-xs text-ink-700/60">{latest.document.title}</p>
           </div>
-          <Button onClick={() => downloadPack(latest)}>Download JSON</Button>
+          <div className="flex items-center gap-1">
+            <Button onClick={() => downloadPack(latest)}>
+              <Download className="h-4 w-4" />
+              Download JSON
+            </Button>
+            <Button variant="ghost" aria-label="Delete pack" onClick={() => void onDelete(latest.id)}>
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
         </div>
       ) : null}
 
@@ -158,14 +203,27 @@ export function EvidencePage() {
         <div className="space-y-3">
           <h2 className="font-display text-xl font-700 text-ink-950">Recent packs</h2>
           {packs.map((pack) => (
-            <div key={pack.id} className="surface flex items-center justify-between gap-3 p-4">
-              <button type="button" className="text-left" onClick={() => setLatest(pack)}>
+            <div
+              key={pack.id}
+              className="surface flex items-center justify-between gap-3 p-4 transition duration-200 hover:border-tide-500/25"
+            >
+              <button
+                type="button"
+                className="min-w-0 flex-1 text-left transition hover:text-tide-700"
+                onClick={() => void onSelectPack(pack.id)}
+              >
                 <p className="text-sm font-semibold text-ink-900">{pack.title}</p>
                 <p className="text-xs text-ink-700/60">{pack.document.title}</p>
               </button>
-              <Button variant="ghost" onClick={() => downloadPack(pack)}>
-                Download
-              </Button>
+              <div className="flex items-center gap-1">
+                <Button variant="ghost" onClick={() => downloadPack(pack)}>
+                  <Download className="h-4 w-4" />
+                  Download
+                </Button>
+                <Button variant="ghost" aria-label="Delete pack" onClick={() => void onDelete(pack.id)}>
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           ))}
         </div>

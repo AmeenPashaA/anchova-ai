@@ -78,3 +78,9 @@ export async function createPack(
     include: { document: { select: { id: true, title: true } } },
   });
 }
+
+export async function deletePack(userId: string, id: string) {
+  const pack = await prisma.evidencePack.findFirst({ where: { id, userId } });
+  if (!pack) throw new AppError("Evidence pack not found", 404);
+  await prisma.evidencePack.delete({ where: { id } });
+}

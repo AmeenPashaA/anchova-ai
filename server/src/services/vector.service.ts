@@ -9,13 +9,23 @@ export type SimilarChunk = {
   distance: number;
 };
 
+/** Prisma binds JS arrays as PG arrays and can throw "Command token too long" for 1536-d vectors. */
+function sqlVector(embedding: number[]): string {
+  const literal = vectorLiteral(embedding);
+  if (!/^\[[\-0-9.,eE+]+\]$/.test(literal)) {
+    throw new Error("Invalid embedding vector literal");
+  }
+  return literal;
+}
+
 export async function storeChunkEmbeddings(
   rows: Array<{ id: string; embedding: number[] }>,
 ): Promise<void> {
   for (const row of rows) {
+    const vec = sqlVector(row.embedding);
+    // Inline validated literal — Prisma/pg bind buffers reject ~1536-d vector strings as params.
     await prisma.$executeRawUnsafe(
-      `UPDATE "DocumentChunk" SET embedding = $1::vector WHERE id = $2`,
-      vectorLiteral(row.embedding),
+      `UPDATE "DocumentChunk" SET embedding = '${vec}'::vector WHERE id = $1`,
       row.id,
     );
   }
@@ -26,7 +36,7 @@ export async function similaritySearch(
   queryEmbedding: number[],
   topK: number,
 ): Promise<SimilarChunk[]> {
-  const vector = vectorLiteral(queryEmbedding);
+  const vec = sqlVector(queryEmbedding);
   const results = await prisma.$queryRawUnsafe<SimilarChunk[]>(
     `
     SELECT
@@ -34,14 +44,13 @@ export async function similaritySearch(
       content,
       "chunkIndex",
       "pageNumber",
-      (embedding <=> $1::vector) AS distance
+      (embedding <=> '${vec}'::vector) AS distance
     FROM "DocumentChunk"
-    WHERE "documentId" = $2
+    WHERE "documentId" = $1
       AND embedding IS NOT NULL
-    ORDER BY embedding <=> $1::vector
-    LIMIT $3
+    ORDER BY embedding <=> '${vec}'::vector
+    LIMIT $2
     `,
-    vector,
     documentId,
     topK,
   );
@@ -59,7 +68,7 @@ export async function librarySimilaritySearch(
   queryEmbedding: number[],
   topK: number,
 ): Promise<LibraryHit[]> {
-  const vector = vectorLiteral(queryEmbedding);
+  const vec = sqlVector(queryEmbedding);
   return prisma.$queryRawUnsafe<LibraryHit[]>(
     `
     SELECT
@@ -69,16 +78,15 @@ export async function librarySimilaritySearch(
       c."pageNumber",
       c."documentId",
       d.title AS "documentTitle",
-      (c.embedding <=> $1::vector) AS distance
+      (c.embedding <=> '${vec}'::vector) AS distance
     FROM "DocumentChunk" c
     INNER JOIN "Document" d ON d.id = c."documentId"
-    WHERE d."userId" = $2
+    WHERE d."userId" = $1
       AND d.status = 'READY'
       AND c.embedding IS NOT NULL
-    ORDER BY c.embedding <=> $1::vector
-    LIMIT $3
+    ORDER BY c.embedding <=> '${vec}'::vector
+    LIMIT $2
     `,
-    vector,
     userId,
     topK,
   );
