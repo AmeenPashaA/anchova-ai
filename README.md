@@ -1,0 +1,120 @@
+# DocuMind AI
+
+Intelligent document Q&A platform — upload a PDF, ask in plain English, get **cited answers** via Retrieval-Augmented Generation (RAG).
+
+Built as a portfolio / interview showcase for **Full Stack + AI** skills.
+
+| Layer | Stack |
+|-------|--------|
+| Frontend | React 18, Vite, TypeScript, Tailwind CSS, Framer Motion |
+| Backend | Node.js, Express, TypeScript, Zod, Multer |
+| Data | PostgreSQL 16 + **pgvector**, Prisma |
+| Auth | JWT + bcrypt |
+| AI | OpenRouter (OpenAI-compatible) + LangChain |
+| Docs | Swagger UI at `/api/docs` |
+
+## Features
+
+- Signup / login with JWT
+- PDF upload, list, delete
+- Text extraction → chunking → embeddings
+- Vector similarity search (pgvector)
+- RAG answers with source citations
+- Per-document chat history
+- Responsive, brand-forward UI
+- Env-based config + Prisma migrations
+
+## Prerequisites
+
+- Node.js **20+**
+- Local **PostgreSQL 16** + **pgvector** (no Docker / Neon / Supabase)
+
+### One-time database setup (Ubuntu)
+
+```bash
+bash scripts/setup-postgres.sh
+```
+
+This installs packages via `apt`, creates role/db `documind` / `documind_dev`, and enables the `vector` extension.
+
+Default connection string:
+
+```
+postgresql://documind:documind_dev@127.0.0.1:5432/documind?schema=public
+```
+
+## Quick start
+
+```bash
+# 1) Database (once)
+bash scripts/setup-postgres.sh
+
+# 2) Env
+cp server/.env.example server/.env
+# Edit server/.env — set OPENROUTER_API_KEY and JWT_SECRET
+
+# 3) Install + migrate
+npm install
+cd server && npx prisma migrate deploy && npx prisma generate && cd ..
+
+# 4) Run API + UI
+npm run dev
+```
+
+- UI: http://localhost:5173  
+- API: http://localhost:4000  
+- Swagger: http://localhost:4000/api/docs  
+
+Get an OpenRouter key at [openrouter.ai/keys](https://openrouter.ai/keys).
+
+## Project structure
+
+```
+documind-ai/
+├── client/                 # React UI
+├── server/                 # Express API + Prisma
+│   ├── prisma/
+│   └── src/modules/        # auth | documents | chat | health
+├── docs/                   # Scope + architecture
+├── scripts/setup-postgres.sh
+└── uploads/                # Local PDFs (gitignored)
+```
+
+See [AGENTS.md](AGENTS.md) for AI-agent conventions and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the RAG flow.
+
+## API overview
+
+| Method | Path | Auth |
+|--------|------|------|
+| POST | `/api/auth/register` | No |
+| POST | `/api/auth/login` | No |
+| GET | `/api/auth/me` | Yes |
+| GET/POST | `/api/documents` | Yes |
+| GET/DELETE | `/api/documents/:id` | Yes |
+| GET | `/api/documents/:id/messages` | Yes |
+| POST | `/api/documents/:id/chat` | Yes |
+| GET | `/api/health` | No |
+
+## Environment
+
+Copy `server/.env.example` → `server/.env`:
+
+| Variable | Purpose |
+|----------|---------|
+| `DATABASE_URL` | Local Postgres |
+| `JWT_SECRET` | Token signing |
+| `OPENROUTER_API_KEY` | Embeddings + chat |
+| `OPENROUTER_CHAT_MODEL` | Default `openai/gpt-4o-mini` |
+| `OPENROUTER_EMBEDDING_MODEL` | Default `openai/text-embedding-3-small` |
+
+## Demo script (interviews)
+
+1. Register a user  
+2. Upload a short text PDF  
+3. Wait until status is **Ready**  
+4. Ask a specific question → show citations  
+5. Open Swagger and walk through modules  
+
+## License
+
+MIT — portfolio use encouraged.

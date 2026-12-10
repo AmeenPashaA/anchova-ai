@@ -1,0 +1,13 @@
+---
+description: DocuMind AI project conventions
+alwaysApply: true
+---
+
+# DocuMind conventions
+
+- Keep feature modules: routes → controller → service → schema.
+- Use OpenRouter only for LLM/embeddings (not direct OpenAI keys).
+- Local PostgreSQL + pgvector only; do not add Docker/Neon/Supabase unless asked.
+- Never commit `.env`, credentials, or files under `uploads/`.
+- UI: distinctive teal/ink brand (Syne + DM Sans); avoid purple-glow / cream-terracotta AI clichés.
+- When changing API behavior, update Swagger and `docs/` in the same change.

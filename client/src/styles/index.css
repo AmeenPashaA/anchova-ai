@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    @apply font-sans text-ink-900;
+    background-color: #f4fafb;
+    background-image: theme("backgroundImage.mesh"), theme("backgroundImage.grid");
+    background-size: auto, 48px 48px;
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    @apply bg-tide-500/25 text-ink-950;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-ink-900 px-5 py-2.5 text-sm font-semibold text-foam-50 transition;
+    @apply hover:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tide-400 focus-visible:ring-offset-2;
+    @apply disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-ink-800 bg-white px-5 py-2.5 text-sm font-semibold text-ink-800 backdrop-blur transition;
+    @apply border-opacity-15 bg-opacity-70 hover:border-tide-500 hover:border-opacity-40 hover:bg-white;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tide-400 focus-visible:ring-offset-2;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-ink-800 bg-white px-4 py-3 text-sm text-ink-900 shadow-sm outline-none backdrop-blur transition;
+    @apply border-opacity-15 bg-opacity-80 placeholder:text-ink-700 focus:border-tide-500 focus:ring-2 focus:ring-tide-400;
+    @apply placeholder:text-opacity-40 focus:border-opacity-50 focus:ring-opacity-25;
+  }
+
+  .surface {
+    @apply rounded-2xl border border-ink-800 bg-white shadow-soft backdrop-blur-md;
+    @apply border-opacity-10 bg-opacity-75;
+  }
+}
