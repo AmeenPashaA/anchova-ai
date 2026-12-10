@@ -7,7 +7,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import api, { type User } from "../../lib/api";
+import api, { TOKEN_KEY, type User } from "../../lib/api";
+import { ApiError, getErrorMessage } from "../../lib/errors";
 
 type AuthContextValue = {
   user: User | null;
@@ -19,37 +20,65 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+function persistToken(token: string) {
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+function clearToken() {
+  localStorage.removeItem(TOKEN_KEY);
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("documind_token");
-    if (!token) {
-      setLoading(false);
-      return;
+    let cancelled = false;
+
+    async function bootstrap() {
+      try {
+        const token = localStorage.getItem(TOKEN_KEY);
+        if (!token) return;
+        const res = await api.get("/auth/me");
+        if (!cancelled) setUser(res.data.data.user);
+      } catch {
+        clearToken();
+        if (!cancelled) setUser(null);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     }
-    api
-      .get("/auth/me")
-      .then((res) => setUser(res.data.data.user))
-      .catch(() => localStorage.removeItem("documind_token"))
-      .finally(() => setLoading(false));
+
+    void bootstrap();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
-    const res = await api.post("/auth/login", { email, password });
-    localStorage.setItem("documind_token", res.data.data.token);
-    setUser(res.data.data.user);
+    try {
+      const res = await api.post("/auth/login", { email, password });
+      persistToken(res.data.data.token);
+      setUser(res.data.data.user);
+    } catch (err) {
+      if (err instanceof ApiError) throw err;
+      throw new ApiError(getErrorMessage(err, "Login failed"));
+    }
   }, []);
 
   const register = useCallback(async (name: string, email: string, password: string) => {
-    const res = await api.post("/auth/register", { name, email, password });
-    localStorage.setItem("documind_token", res.data.data.token);
-    setUser(res.data.data.user);
+    try {
+      const res = await api.post("/auth/register", { name, email, password });
+      persistToken(res.data.data.token);
+      setUser(res.data.data.user);
+    } catch (err) {
+      if (err instanceof ApiError) throw err;
+      throw new ApiError(getErrorMessage(err, "Registration failed"));
+    }
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem("documind_token");
+    clearToken();
     setUser(null);
   }, []);
 

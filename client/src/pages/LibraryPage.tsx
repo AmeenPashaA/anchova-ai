@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { FileUp, Trash2, MessageSquareText, AlertCircle, Loader2 } from "lucide-react";
+import { FileUp, Trash2, MessageSquareText, Loader2 } from "lucide-react";
 import api, { type DocumentItem } from "../lib/api";
 import { Button } from "../components/ui/Button";
 import { Spinner } from "../components/ui/Spinner";
+import { ErrorBanner } from "../components/ui/ErrorBanner";
 import { cn } from "../lib/cn";
+import { getErrorMessage } from "../lib/errors";
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -14,9 +16,9 @@ function formatBytes(bytes: number) {
 }
 
 function statusStyles(status: DocumentItem["status"]) {
-  if (status === "READY") return "bg-tide-500/10 text-tide-700";
-  if (status === "PROCESSING") return "bg-ember-400/15 text-ember-500";
-  return "bg-red-500/10 text-red-700";
+  if (status === "READY") return "bg-success-soft text-success";
+  if (status === "PROCESSING") return "bg-warning-soft text-warning";
+  return "bg-danger-soft text-danger";
 }
 
 export function LibraryPage() {
@@ -37,7 +39,7 @@ export function LibraryPage() {
       try {
         await load();
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load");
+        if (!cancelled) setError(getErrorMessage(err, "Failed to load documents"));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -58,6 +60,12 @@ export function LibraryPage() {
 
   async function onUpload(file: File | undefined) {
     if (!file) return;
+
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      setError("Only PDF files are allowed");
+      return;
+    }
+
     setUploading(true);
     setError("");
     try {
@@ -68,7 +76,7 @@ export function LibraryPage() {
       });
       await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Upload failed");
+      setError(getErrorMessage(err, "Upload failed"));
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
@@ -81,7 +89,7 @@ export function LibraryPage() {
       await api.delete(`/documents/${id}`);
       setDocuments((prev) => prev.filter((d) => d.id !== id));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Delete failed");
+      setError(getErrorMessage(err, "Delete failed"));
     }
   }
 
@@ -109,12 +117,7 @@ export function LibraryPage() {
         </div>
       </div>
 
-      {error ? (
-        <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <AlertCircle className="h-4 w-4 shrink-0" />
-          {error}
-        </div>
-      ) : null}
+      <ErrorBanner message={error} onDismiss={() => setError("")} />
 
       {loading ? (
         <div className="grid place-items-center py-24">

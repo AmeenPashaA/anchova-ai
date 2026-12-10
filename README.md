@@ -8,7 +8,8 @@ Built as a portfolio / interview showcase for **Full Stack + AI** skills.
 |-------|--------|
 | Frontend | React 18, Vite, TypeScript, Tailwind CSS, Framer Motion |
 | Backend | Node.js, Express, TypeScript, Zod, Multer |
-| Data | PostgreSQL 16 + **pgvector**, Prisma |
+| Data | Local PostgreSQL + **pgvector**, Prisma Client |
+| Schema | Versioned `sqlScripts/` + `"SchemaVersion"` (`npm run db:apply`) |
 | Auth | JWT + bcrypt |
 | AI | OpenRouter (OpenAI-compatible) + LangChain |
 | Docs | Swagger UI at `/api/docs` |
@@ -27,7 +28,7 @@ Built as a portfolio / interview showcase for **Full Stack + AI** skills.
 ## Prerequisites
 
 - Node.js **20+**
-- Local **PostgreSQL 16** + **pgvector** (no Docker / Neon / Supabase)
+- Local **PostgreSQL** + **pgvector** (no Docker / Neon / Supabase)
 
 ### One-time database setup (Ubuntu)
 
@@ -49,17 +50,20 @@ postgresql://documind:documind_dev@127.0.0.1:5432/documind?schema=public
 # 1) Database (once)
 bash scripts/setup-postgres.sh
 
-# 2) Env
+# 2) Env — keep .env.example in the repo; copy it and use the copy as .env
 cp server/.env.example server/.env
-# Edit server/.env — set OPENROUTER_API_KEY and JWT_SECRET
+# Edit server/.env (not the example) — set OPENROUTER_API_KEY and JWT_SECRET
 
-# 3) Install + migrate
+# 3) Install + apply versioned schema + generate Prisma Client
 npm install
-cd server && npx prisma migrate deploy && npx prisma generate && cd ..
+npm run db:apply
+npm run db:generate
 
 # 4) Run API + UI
 npm run dev
 ```
+
+Schema changes use numbered SQL under [`sqlScripts/`](sqlScripts/) — see [`docs/SQL-Schema-Changes.md`](docs/SQL-Schema-Changes.md).
 
 - UI: http://localhost:5173  
 - API: http://localhost:4000  
@@ -72,15 +76,16 @@ Get an OpenRouter key at [openrouter.ai/keys](https://openrouter.ai/keys).
 ```
 documind-ai/
 ├── client/                 # React UI
-├── server/                 # Express API + Prisma
-│   ├── prisma/
+├── server/                 # Express API + Prisma Client
+│   ├── prisma/             # schema.prisma (keep in sync with SQL)
 │   └── src/modules/        # auth | documents | chat | health
-├── docs/                   # Scope + architecture
+├── sqlScripts/             # Versioned DDL + apply-schema.js
+├── docs/                   # Scope, architecture, SQL-Schema-Changes
 ├── scripts/setup-postgres.sh
 └── uploads/                # Local PDFs (gitignored)
 ```
 
-See [AGENTS.md](AGENTS.md) for AI-agent conventions and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the RAG flow.
+See [AGENTS.md](AGENTS.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/BRAND.md](docs/BRAND.md), and [docs/SQL-Schema-Changes.md](docs/SQL-Schema-Changes.md).
 
 ## API overview
 
@@ -97,7 +102,15 @@ See [AGENTS.md](AGENTS.md) for AI-agent conventions and [docs/ARCHITECTURE.md](d
 
 ## Environment
 
-Copy `server/.env.example` → `server/.env`:
+Keep `server/.env.example` as the shared template. **Copy it and use the copy as `.env`** (the app reads `.env`, not the example file):
+
+```bash
+cp server/.env.example server/.env
+# optional client overrides:
+# cp client/.env.example client/.env
+```
+
+Edit **`server/.env`** only — never put real secrets in the example file, and never commit `.env`.
 
 | Variable | Purpose |
 |----------|---------|

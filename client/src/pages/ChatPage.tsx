@@ -5,7 +5,9 @@ import { ArrowLeft, Send, BookOpen } from "lucide-react";
 import api, { type ChatMessage, type Citation, type DocumentItem } from "../lib/api";
 import { Button } from "../components/ui/Button";
 import { Spinner } from "../components/ui/Spinner";
+import { ErrorBanner } from "../components/ui/ErrorBanner";
 import { cn } from "../lib/cn";
+import { getErrorMessage } from "../lib/errors";
 
 function CitationList({ citations }: { citations: Citation[] }) {
   if (!citations.length) return null;
@@ -53,7 +55,7 @@ export function ChatPage() {
         setDocument(docRes.data.data.document);
         setMessages(msgRes.data.data.messages);
       } catch (err) {
-        if (!cancelled) setError(err instanceof Error ? err.message : "Failed to load chat");
+        if (!cancelled) setError(getErrorMessage(err, "Failed to load chat"));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -82,7 +84,7 @@ export function ChatPage() {
         res.data.data.assistantMessage,
       ]);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to get answer");
+      setError(getErrorMessage(err, "Failed to get answer"));
       setQuestion(q);
     } finally {
       setAsking(false);
@@ -164,7 +166,11 @@ export function ChatPage() {
         </div>
 
         <form onSubmit={onAsk} className="border-t border-ink-800/10 bg-white/50 p-4">
-          {error ? <p className="mb-3 text-sm text-red-600">{error}</p> : null}
+          {error ? (
+            <div className="mb-3">
+              <ErrorBanner message={error} onDismiss={() => setError("")} />
+            </div>
+          ) : null}
           <div className="flex gap-2">
             <input
               className="input-field"

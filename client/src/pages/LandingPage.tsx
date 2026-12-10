@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowRight, FileSearch, Sparkles, Quote } from "lucide-react";
-import { BrandMark } from "../components/layout/BrandMark";
+import { brand, DocuMindLogo, DocuMindMark } from "../brand";
 import { Button } from "../components/ui/Button";
 import { useAuth } from "../features/auth/AuthContext";
 
@@ -14,7 +14,7 @@ export function LandingPage() {
       <div className="pointer-events-none absolute -right-16 top-40 h-80 w-80 rounded-full bg-ember-400/20 blur-3xl" />
 
       <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-4 py-6 sm:px-6">
-        <BrandMark />
+        <DocuMindLogo variant="lockup" size="md" />
         <div className="flex items-center gap-3">
           {user ? (
             <Link to="/app">
@@ -45,24 +45,37 @@ export function LandingPage() {
             Intelligent document Q&A
           </motion.p>
 
-          <motion.h1
+          <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.05 }}
-            className="font-display text-5xl font-800 leading-[0.95] tracking-tight text-ink-950 sm:text-6xl lg:text-7xl"
+            className="flex items-start gap-4 sm:gap-5"
           >
-            DocuMind
-            <span className="block text-tide-600">AI</span>
-          </motion.h1>
+            <span className="mt-1 hidden shrink-0 overflow-hidden rounded-[18px] shadow-glow sm:block">
+              <DocuMindMark size={72} />
+            </span>
+            <h1 className="font-display text-5xl font-800 leading-[0.95] tracking-tight text-ink-950 sm:text-6xl lg:text-7xl">
+              {brand.name}
+              <span className="block text-tide-600">AI</span>
+            </h1>
+          </motion.div>
 
           <motion.p
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.12 }}
-            className="mt-6 max-w-xl text-lg leading-relaxed text-ink-700/80"
+            transition={{ duration: 0.55, delay: 0.1 }}
+            className="mt-4 font-display text-xl font-700 text-ink-800 sm:text-2xl"
           >
-            Upload a PDF. Ask in plain English. Get answers grounded in your
-            document — with source citations you can trust.
+            {brand.tagline}
+          </motion.p>
+
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.14 }}
+            className="mt-4 max-w-xl text-lg leading-relaxed text-ink-700/80"
+          >
+            {brand.description}
           </motion.p>
 
           <motion.div

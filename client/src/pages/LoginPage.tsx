@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { BrandMark } from "../components/layout/BrandMark";
+import { DocuMindLogo } from "../brand";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
+import { PasswordField } from "../components/ui/PasswordField";
+import { ErrorBanner } from "../components/ui/ErrorBanner";
 import { useAuth } from "../features/auth/AuthContext";
+import { getErrorMessage } from "../lib/errors";
 
 export function LoginPage() {
   const { user, login } = useAuth();
@@ -22,11 +25,15 @@ export function LoginPage() {
     e.preventDefault();
     setBusy(true);
     setError("");
+
     try {
-      await login(email, password);
+      if (!email.trim() || !password) {
+        throw new Error("Email and password are required");
+      }
+      await login(email.trim(), password);
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      setError(getErrorMessage(err, "Login failed"));
     } finally {
       setBusy(false);
     }
@@ -35,11 +42,11 @@ export function LoginPage() {
   return (
     <div className="grid min-h-screen place-items-center px-4 py-10">
       <div className="w-full max-w-md space-y-8">
-        <BrandMark />
+        <DocuMindLogo variant="lockup" size="lg" />
         <div className="surface p-8">
           <h1 className="font-display text-3xl font-700 text-ink-950">Welcome back</h1>
           <p className="mt-2 text-sm text-ink-700/70">Sign in to continue to your library.</p>
-          <form onSubmit={onSubmit} className="mt-8 space-y-4">
+          <form onSubmit={onSubmit} className="mt-8 space-y-4" noValidate>
             <Input
               label="Email"
               type="email"
@@ -49,16 +56,14 @@ export function LoginPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
-            <Input
-              label="Password"
-              type="password"
+            <PasswordField
               name="password"
               autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
-            {error ? <p className="text-sm text-red-600">{error}</p> : null}
+            <ErrorBanner message={error} onDismiss={() => setError("")} />
             <Button type="submit" className="w-full" disabled={busy}>
               {busy ? "Signing in…" : "Sign in"}
             </Button>

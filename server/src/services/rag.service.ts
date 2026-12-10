@@ -42,42 +42,48 @@ function buildContext(chunks: SimilarChunk[]): string {
 }
 
 export async function answerQuestion(documentId: string, question: string): Promise<RagAnswer> {
-  const queryEmbedding = await embedQuery(question);
-  const chunks = await similaritySearch(documentId, queryEmbedding, env.RAG_TOP_K);
+  try {
+    const queryEmbedding = await embedQuery(question);
+    const chunks = await similaritySearch(documentId, queryEmbedding, env.RAG_TOP_K);
 
-  if (chunks.length === 0) {
-    return {
-      answer:
-        "I could not find relevant passages in this document. Try rephrasing, or ensure the document finished processing.",
-      citations: [],
-    };
-  }
+    if (chunks.length === 0) {
+      return {
+        answer:
+          "I could not find relevant passages in this document. Try rephrasing, or ensure the document finished processing.",
+        citations: [],
+      };
+    }
 
-  const context = buildContext(chunks);
-  const model = getChatModel();
+    const context = buildContext(chunks);
+    const model = getChatModel();
 
-  const response = await model.invoke([
-    new SystemMessage(
-      `You are DocuMind AI, a precise document assistant.
+    const response = await model.invoke([
+      new SystemMessage(
+        `You are DocuMind AI, a precise document assistant.
 Answer ONLY using the provided sources.
 If the answer is not in the sources, say you cannot find it in the document.
 When you use a source, cite it inline like [Source 1].
 Be concise, clear, and professional.`,
-    ),
-    new HumanMessage(
-      `Sources:\n${context}\n\nQuestion: ${question}\n\nAnswer with citations.`,
-    ),
-  ]);
+      ),
+      new HumanMessage(
+        `Sources:\n${context}\n\nQuestion: ${question}\n\nAnswer with citations.`,
+      ),
+    ]);
 
-  const answer = typeof response.content === "string" ? response.content : String(response.content);
+    const answer =
+      typeof response.content === "string" ? response.content : String(response.content);
 
-  const citations: Citation[] = chunks.map((chunk) => ({
-    chunkId: chunk.id,
-    chunkIndex: chunk.chunkIndex,
-    pageNumber: chunk.pageNumber,
-    excerpt: chunk.content.slice(0, 280) + (chunk.content.length > 280 ? "…" : ""),
-    score: Number(chunk.distance),
-  }));
+    const citations: Citation[] = chunks.map((chunk) => ({
+      chunkId: chunk.id,
+      chunkIndex: chunk.chunkIndex,
+      pageNumber: chunk.pageNumber,
+      excerpt: chunk.content.slice(0, 280) + (chunk.content.length > 280 ? "…" : ""),
+      score: Number(chunk.distance),
+    }));
 
-  return { answer, citations };
+    return { answer, citations };
+  } catch (err) {
+    console.error("answerQuestion failed", err);
+    throw err;
+  }
 }

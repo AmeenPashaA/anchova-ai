@@ -1,12 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
-import jwt from "jsonwebtoken";
-import { env } from "../config/env.js";
 import { AppError } from "../utils/AppError.js";
+import { verifyAccessToken, type JwtPayload } from "../utils/jwt.js";
 
-export type AuthUser = {
-  id: string;
-  email: string;
-};
+export type AuthUser = JwtPayload;
 
 declare global {
   namespace Express {
@@ -17,17 +13,16 @@ declare global {
 }
 
 export function requireAuth(req: Request, _res: Response, next: NextFunction) {
-  const header = req.headers.authorization;
-  if (!header?.startsWith("Bearer ")) {
-    return next(new AppError("Authentication required", 401));
-  }
-
-  const token = header.slice(7);
   try {
-    const payload = jwt.verify(token, env.JWT_SECRET) as AuthUser;
-    req.user = { id: payload.id, email: payload.email };
-    return next();
-  } catch {
-    return next(new AppError("Invalid or expired token", 401));
+    const header = req.headers.authorization;
+    if (!header?.startsWith("Bearer ")) {
+      throw new AppError("Authentication required", 401, { code: "AUTH_REQUIRED" });
+    }
+
+    const token = header.slice("Bearer ".length).trim();
+    req.user = verifyAccessToken(token);
+    next();
+  } catch (err) {
+    next(err);
   }
 }

@@ -8,6 +8,8 @@ alwaysApply: true
 - Keep feature modules: routes → controller → service → schema.
 - Use OpenRouter only for LLM/embeddings (not direct OpenAI keys).
 - Local PostgreSQL + pgvector only; do not add Docker/Neon/Supabase unless asked.
+- Docs should match the installed major version (`pg_lsclusters`); prefer “PostgreSQL + pgvector” over hardcoding 16.
+- Schema: numbered `sqlScripts/` + `"SchemaVersion"`; apply with `npm run db:apply`. Keep `schema.prisma` in the same change. No ad-hoc server ALTERs.
 - Never commit `.env`, credentials, or files under `uploads/`.
-- UI: distinctive teal/ink brand (Syne + DM Sans); avoid purple-glow / cream-terracotta AI clichés.
+- UI brand: use `client/src/brand` (`tokens.ts`, `<BrandTokens />`, `<DocuMindLogo />`). No hardcoded hex in features. See `docs/BRAND.md`.
 - When changing API behavior, update Swagger and `docs/` in the same change.

@@ -22,11 +22,21 @@ function getEmbeddings() {
 
 export async function embedTexts(texts: string[]): Promise<number[][]> {
   if (texts.length === 0) return [];
-  return getEmbeddings().embedDocuments(texts);
+  try {
+    return await getEmbeddings().embedDocuments(texts);
+  } catch (err) {
+    console.error("embedTexts failed", err);
+    throw new Error("Failed to generate document embeddings. Check OPENROUTER_API_KEY.");
+  }
 }
 
 export async function embedQuery(text: string): Promise<number[]> {
-  return getEmbeddings().embedQuery(text);
+  try {
+    return await getEmbeddings().embedQuery(text);
+  } catch (err) {
+    console.error("embedQuery failed", err);
+    throw new Error("Failed to embed question. Check OPENROUTER_API_KEY.");
+  }
 }
 
 export function vectorLiteral(embedding: number[]): string {

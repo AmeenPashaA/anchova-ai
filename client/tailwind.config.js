@@ -1,48 +1,67 @@
 /** @type {import('tailwindcss').Config} */
+/** Brand hex lives in src/brand/tokens.ts → CSS vars via <BrandTokens /> */
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
       colors: {
         ink: {
-          950: "#07111a",
-          900: "#0b1a24",
-          800: "#123041",
-          700: "#1a4156",
-          600: "#24556e",
+          950: "var(--dm-ink-950)",
+          900: "var(--dm-ink-900)",
+          800: "var(--dm-ink-800)",
+          700: "var(--dm-ink-700)",
+          600: "var(--dm-ink-600)",
         },
         foam: {
-          50: "#f4fafb",
-          100: "#e7f4f6",
-          200: "#cfe8ec",
+          50: "var(--dm-foam-50)",
+          100: "var(--dm-foam-100)",
+          200: "var(--dm-foam-200)",
+          300: "var(--dm-foam-300)",
         },
         tide: {
-          300: "#5ec8c4",
-          400: "#2db5ae",
-          500: "#0f948c",
-          600: "#0c7a74",
-          700: "#0a5f5b",
+          300: "var(--dm-tide-300)",
+          400: "var(--dm-tide-400)",
+          500: "var(--dm-tide-500)",
+          600: "var(--dm-tide-600)",
+          700: "var(--dm-tide-700)",
         },
         ember: {
-          400: "#e8a25b",
-          500: "#d9893a",
+          300: "var(--dm-ember-300)",
+          400: "var(--dm-ember-400)",
+          500: "var(--dm-ember-500)",
+          600: "var(--dm-ember-600)",
+        },
+        danger: {
+          DEFAULT: "var(--dm-danger)",
+          soft: "var(--dm-danger-soft)",
+        },
+        success: {
+          DEFAULT: "var(--dm-success)",
+          soft: "var(--dm-success-soft)",
+        },
+        warning: {
+          DEFAULT: "var(--dm-warning)",
+          soft: "var(--dm-warning-soft)",
         },
       },
       fontFamily: {
-        display: ['"Syne"', "sans-serif"],
-        sans: ['"DM Sans"', "sans-serif"],
+        display: ["var(--dm-font-display)"],
+        sans: ["var(--dm-font-sans)"],
       },
       fontWeight: {
         700: "700",
         800: "800",
       },
       boxShadow: {
-        soft: "0 20px 60px -30px rgba(7, 17, 26, 0.45)",
-        glow: "0 0 0 1px rgba(15, 148, 140, 0.25), 0 18px 40px -24px rgba(15, 148, 140, 0.55)",
+        soft: "var(--dm-shadow-soft)",
+        glow: "var(--dm-shadow-glow)",
+      },
+      borderRadius: {
+        brand: "var(--dm-radius-xl)",
       },
       backgroundImage: {
-        mesh: "radial-gradient(ellipse 80% 50% at 20% -10%, rgba(45, 181, 174, 0.28), transparent), radial-gradient(ellipse 60% 40% at 90% 10%, rgba(232, 162, 91, 0.18), transparent), radial-gradient(ellipse 50% 50% at 50% 100%, rgba(18, 48, 65, 0.08), transparent)",
-        grid: "linear-gradient(to right, rgba(18,48,65,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(18,48,65,0.06) 1px, transparent 1px)",
+        mesh: "radial-gradient(ellipse 80% 50% at 20% -10%, color-mix(in srgb, var(--dm-tide-400) 28%, transparent), transparent), radial-gradient(ellipse 60% 40% at 90% 10%, color-mix(in srgb, var(--dm-ember-400) 18%, transparent), transparent), radial-gradient(ellipse 50% 50% at 50% 100%, color-mix(in srgb, var(--dm-ink-800) 8%, transparent), transparent)",
+        grid: "linear-gradient(to right, color-mix(in srgb, var(--dm-ink-800) 6%, transparent) 1px, transparent 1px), linear-gradient(to bottom, color-mix(in srgb, var(--dm-ink-800) 6%, transparent) 1px, transparent 1px)",
       },
       backgroundSize: {
         grid: "48px 48px",

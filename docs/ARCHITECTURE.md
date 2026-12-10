@@ -32,10 +32,13 @@ documind-ai/
 │       ├── middleware/
 │       ├── services/       # pdf, chunk, embedding, rag
 │       └── config/
-├── docs/
+├── docs/                   # Scope, architecture, SQL-Schema-Changes
+├── sqlScripts/             # Versioned DDL + apply-schema.js
 ├── scripts/setup-postgres.sh
 └── uploads/                # Local PDF storage (gitignored)
 ```
+
+Schema deploy uses numbered `sqlScripts/` before app restart (`npm run db:apply`). Prisma Client is generated from `server/prisma/schema.prisma` and must stay aligned with SQL.
 
 ## Data model (simplified)
 

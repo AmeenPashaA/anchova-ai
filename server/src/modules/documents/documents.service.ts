@@ -17,42 +17,54 @@ async function assertOwnedDocument(documentId: string, userId: string) {
 }
 
 export async function listDocuments(userId: string) {
-  return prisma.document.findMany({
-    where: { userId },
-    orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      title: true,
-      originalName: true,
-      fileSize: true,
-      pageCount: true,
-      status: true,
-      errorMessage: true,
-      createdAt: true,
-      updatedAt: true,
-      _count: { select: { chunks: true, messages: true } },
-    },
-  });
+  try {
+    return await prisma.document.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        title: true,
+        originalName: true,
+        fileSize: true,
+        pageCount: true,
+        status: true,
+        errorMessage: true,
+        createdAt: true,
+        updatedAt: true,
+        _count: { select: { chunks: true, messages: true } },
+      },
+    });
+  } catch (err) {
+    if (err instanceof AppError) throw err;
+    console.error("listDocuments failed", err);
+    throw new AppError("Unable to load documents", 500);
+  }
 }
 
 export async function getDocument(userId: string, documentId: string) {
-  const doc = await prisma.document.findFirst({
-    where: { id: documentId, userId },
-    select: {
-      id: true,
-      title: true,
-      originalName: true,
-      fileSize: true,
-      pageCount: true,
-      status: true,
-      errorMessage: true,
-      createdAt: true,
-      updatedAt: true,
-      _count: { select: { chunks: true, messages: true } },
-    },
-  });
-  if (!doc) throw new AppError("Document not found", 404);
-  return doc;
+  try {
+    const doc = await prisma.document.findFirst({
+      where: { id: documentId, userId },
+      select: {
+        id: true,
+        title: true,
+        originalName: true,
+        fileSize: true,
+        pageCount: true,
+        status: true,
+        errorMessage: true,
+        createdAt: true,
+        updatedAt: true,
+        _count: { select: { chunks: true, messages: true } },
+      },
+    });
+    if (!doc) throw new AppError("Document not found", 404);
+    return doc;
+  } catch (err) {
+    if (err instanceof AppError) throw err;
+    console.error("getDocument failed", err);
+    throw new AppError("Unable to load document", 500);
+  }
 }
 
 export async function createDocument(input: {
@@ -62,25 +74,30 @@ export async function createDocument(input: {
   fileSize: number;
   mimeType: string;
 }) {
-  const title = input.originalName.replace(/\.pdf$/i, "");
-  const doc = await prisma.document.create({
-    data: {
-      userId: input.userId,
-      title,
-      originalName: input.originalName,
-      fileName: input.fileName,
-      fileSize: input.fileSize,
-      mimeType: input.mimeType,
-      status: "PROCESSING",
-    },
-  });
+  try {
+    const title = input.originalName.replace(/\.pdf$/i, "");
+    const doc = await prisma.document.create({
+      data: {
+        userId: input.userId,
+        title,
+        originalName: input.originalName,
+        fileName: input.fileName,
+        fileSize: input.fileSize,
+        mimeType: input.mimeType,
+        status: "PROCESSING",
+      },
+    });
 
-  // Fire-and-forget indexing; status flips to READY/FAILED
-  void processDocument(doc.id).catch((err) => {
-    console.error(`Failed processing document ${doc.id}`, err);
-  });
+    void processDocument(doc.id).catch((err) => {
+      console.error(`Failed processing document ${doc.id}`, err);
+    });
 
-  return doc;
+    return doc;
+  } catch (err) {
+    if (err instanceof AppError) throw err;
+    console.error("createDocument failed", err);
+    throw new AppError("Unable to save uploaded document", 500);
+  }
 }
 
 export async function processDocument(documentId: string) {
@@ -133,25 +150,37 @@ export async function processDocument(documentId: string) {
       },
     });
   } catch (error) {
-    await prisma.document.update({
-      where: { id: documentId },
-      data: {
-        status: "FAILED",
-        errorMessage: error instanceof Error ? error.message : "Processing failed",
-      },
-    });
+    const message = error instanceof Error ? error.message : "Processing failed";
+    console.error(`processDocument ${documentId}:`, message);
+    try {
+      await prisma.document.update({
+        where: { id: documentId },
+        data: {
+          status: "FAILED",
+          errorMessage: message,
+        },
+      });
+    } catch (updateErr) {
+      console.error(`Failed to mark document ${documentId} as FAILED`, updateErr);
+    }
   }
 }
 
 export async function deleteDocument(userId: string, documentId: string) {
-  const doc = await assertOwnedDocument(documentId, userId);
-  const filePath = path.join(uploadAbsolutePath, doc.fileName);
-
-  await prisma.document.delete({ where: { id: documentId } });
-
   try {
-    await fs.unlink(filePath);
-  } catch {
-    // File may already be missing; DB row is the source of truth.
+    const doc = await assertOwnedDocument(documentId, userId);
+    const filePath = path.join(uploadAbsolutePath, doc.fileName);
+
+    await prisma.document.delete({ where: { id: documentId } });
+
+    try {
+      await fs.unlink(filePath);
+    } catch {
+      // File may already be missing; DB row is the source of truth.
+    }
+  } catch (err) {
+    if (err instanceof AppError) throw err;
+    console.error("deleteDocument failed", err);
+    throw new AppError("Unable to delete document", 500);
   }
 }

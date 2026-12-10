@@ -7,15 +7,21 @@
     "server",
     "client"
   ],
+  "type": "module",
   "scripts": {
     "dev": "concurrently -n server,client -c teal,cyan \"npm run dev -w server\" \"npm run dev -w client\"",
     "dev:server": "npm run dev -w server",
     "dev:client": "npm run dev -w client",
     "build": "npm run build -w server && npm run build -w client",
+    "db:apply": "node sqlScripts/apply-schema.js",
     "db:generate": "npm run db:generate -w server",
     "db:migrate": "npm run db:migrate -w server",
     "db:push": "npm run db:push -w server",
     "setup:db": "bash scripts/setup-postgres.sh"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "pg": "^8.14.1"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

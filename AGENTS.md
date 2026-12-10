@@ -12,8 +12,9 @@ Portfolio-grade **Full Stack + RAG** app: upload PDFs, ask questions in natural 
 |-------|--------|
 | Frontend | React 18 + Vite + TypeScript + Tailwind CSS |
 | Backend | Node.js + Express + TypeScript |
-| ORM | Prisma |
-| DB | Local PostgreSQL 16 + pgvector |
+| ORM | Prisma Client (`schema.prisma` kept in sync) |
+| DB | Local PostgreSQL + pgvector |
+| Schema deploy | Numbered `sqlScripts/` + `"SchemaVersion"` via `npm run db:apply` |
 | Auth | JWT + bcrypt |
 | Validation | Zod |
 | AI | OpenRouter (OpenAI-compatible) + LangChain |
@@ -31,6 +32,8 @@ Portfolio-grade **Full Stack + RAG** app: upload PDFs, ask questions in natural 
 5. No hardcoded secrets — env only (`server/.env`).
 6. Frontend: feature folders under `client/src/features/`; shared UI in `client/src/components/ui/`.
 7. Prefer meaningful names over comments; comment only non-obvious RAG/vector logic.
+8. **Schema changes:** add `sqlScripts/NNNNN.sql` (next = `MAX(version)+1`), update `server/prisma/schema.prisma` in the same change, apply with `npm run db:apply`. Never ad-hoc `ALTER` on servers. See `docs/SQL-Schema-Changes.md`.
+9. **Brand:** use `client/src/brand` (`tokens.ts`, `<BrandTokens />`, `<DocuMindLogo />`). No hardcoded hex in features. See `docs/BRAND.md`.
 
 ## RAG pipeline (do not break)
 
@@ -52,9 +55,11 @@ Portfolio-grade **Full Stack + RAG** app: upload PDFs, ask questions in natural 
 
 ```bash
 bash scripts/setup-postgres.sh   # once, needs sudo
-cp server/.env.example server/.env
+cp server/.env.example server/.env   # keep the example; use the copy as .env
+# edit server/.env with real secrets (not the example file)
 npm install
-npm run db:migrate -w server
+npm run db:apply                 # versioned sqlScripts → SchemaVersion
+npm run db:generate -w server    # Prisma Client only
 npm run dev
 ```
 
