@@ -46,3 +46,15 @@ export async function feedback(req: Request, res: Response) {
   );
   res.json({ success: true, data: { message } });
 }
+
+export async function regenerate(req: Request, res: Response) {
+  const strictMode =
+    typeof req.body.strictMode === "boolean" ? req.body.strictMode : env.RAG_STRICT_DEFAULT;
+  const message = await chatService.regenerateAnswer(
+    req.user!.id,
+    req.params.id,
+    req.params.messageId,
+    strictMode,
+  );
+  res.json({ success: true, data: { message } });
+}

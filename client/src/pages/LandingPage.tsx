@@ -152,12 +152,12 @@ export function LandingPage() {
                 body: "Every answer can show source excerpts, relevance scores, and an explainable confidence badge.",
               },
               {
-                title: "Structured document radar",
-                body: "Auto-extract parties, deadlines, obligations, and risks — the questions ops/legal ask first.",
+                title: "Workspace intelligence",
+                body: "Dashboard, collections, deadline/obligation/risk hubs, red-flag scans, and activity audit trail.",
               },
               {
-                title: "Compare two policies",
-                body: "Ask one question across two private PDFs and see agreements vs differences with labeled evidence.",
+                title: "Diligence at scale",
+                body: "Built-in + custom playbooks, semantic/keyword search, compare templates, evidence packs, and bookmarks.",
               },
             ].map((item) => (
               <div key={item.title} className="space-y-2 border-l-2 border-tide-400/50 pl-4">

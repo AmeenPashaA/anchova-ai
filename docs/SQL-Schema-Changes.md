@@ -67,6 +67,8 @@ Historical Prisma migration files under `server/prisma/migrations/` document the
 | 2 | `00002.sql` | Core app tables + pgvector |
 | 3 | `00003.sql` | Summary / suggestions / feedback |
 | 4 | `00004.sql` | Confidence, retrievalMeta, structuredInsights, CompareExchange |
+| 5 | `00005.sql` | Tags/favorites, glossary, sensitivity, notes, bookmarks, playbooks, evidence |
+| 6 | `00006.sql` | Collections, custom playbooks, pins, red flags, activity, saved searches |
 
 ## Checklist before merge / push
 

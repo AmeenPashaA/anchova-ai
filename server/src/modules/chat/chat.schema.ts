@@ -25,3 +25,13 @@ export const feedbackSchema = z.object({
     feedback: z.enum(["helpful", "not_helpful"]),
   }),
 });
+
+export const regenerateSchema = z.object({
+  params: z.object({
+    id: z.string().cuid(),
+    messageId: z.string().cuid(),
+  }),
+  body: z.object({
+    strictMode: z.boolean().optional(),
+  }),
+});

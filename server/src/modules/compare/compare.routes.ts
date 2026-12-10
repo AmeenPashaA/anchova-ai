@@ -19,6 +19,7 @@ router.use(requireAuth);
  *       - bearerAuth: []
  */
 router.get("/", asyncHandler(compareController.list));
+router.get("/templates", asyncHandler(compareController.templates));
 
 /**
  * @openapi

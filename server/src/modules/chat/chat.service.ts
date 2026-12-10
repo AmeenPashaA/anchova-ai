@@ -3,6 +3,7 @@ import { prisma } from "../../config/prisma.js";
 import { env } from "../../config/env.js";
 import { AppError } from "../../utils/AppError.js";
 import { answerQuestion, streamAnswerQuestion } from "../../services/rag.service.js";
+import { logActivity } from "../../services/activity.service.js";
 
 async function getOwnedDocument(documentId: string, userId: string) {
   const doc = await prisma.document.findFirst({ where: { id: documentId, userId } });
@@ -77,12 +78,67 @@ export async function askQuestion(
       },
     });
 
+    await logActivity({
+      userId,
+      documentId,
+      type: "chat_answer",
+      summary: `Asked: ${question.slice(0, 80)}`,
+    });
+
     return { userMessage, assistantMessage };
   } catch (err) {
     if (err instanceof AppError) throw err;
     console.error("askQuestion failed", err);
     throw new AppError("Unable to process your question", 500);
   }
+}
+
+export async function regenerateAnswer(
+  userId: string,
+  documentId: string,
+  assistantMessageId: string,
+  strictMode = env.RAG_STRICT_DEFAULT,
+) {
+  const doc = await getOwnedDocument(documentId, userId);
+  assertReady(doc);
+
+  const assistant = await prisma.chatMessage.findFirst({
+    where: { id: assistantMessageId, documentId, role: "assistant" },
+  });
+  if (!assistant) throw new AppError("Assistant message not found", 404);
+
+  const prior = await prisma.chatMessage.findMany({
+    where: { documentId, createdAt: { lt: assistant.createdAt } },
+    orderBy: { createdAt: "desc" },
+    take: 1,
+  });
+  const userMsg = prior[0];
+  if (!userMsg || userMsg.role !== "user") {
+    throw new AppError("Could not find the original question to regenerate", 400);
+  }
+
+  const result = await answerQuestion(documentId, userMsg.content, strictMode);
+  const updated = await prisma.chatMessage.update({
+    where: { id: assistantMessageId },
+    data: {
+      content: result.answer,
+      citations: result.citations as object[],
+      confidenceScore: result.confidenceScore,
+      grounded: result.grounded,
+      retrievalMeta: result.retrievalMeta as object,
+      strictMode,
+      feedback: null,
+    },
+  });
+
+  await logActivity({
+    userId,
+    documentId,
+    type: "chat_regenerate",
+    summary: `Regenerated answer for: ${userMsg.content.slice(0, 80)}`,
+  });
+
+  return updated;
 }
 
 export async function askQuestionStream(

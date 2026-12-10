@@ -1,0 +1,46 @@
+%PDF-1.4
+1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj
+2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj
+3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources<< /Font<< /F1 5 0 R >> >> >>endobj
+4 0 obj<< /Length 1597 >>stream
+BT
+/F1 11 Tf
+50 740 Td
+14 TL
+(ACME SERVICES MASTER SERVICES AGREEMENT \(v1\)) Tj
+T* (Effective Date: January 15, 2025) Tj
+T* (Parties: Acme Cloud Inc. \(Provider\) and Contoso Retail LLC \(Customer\).) Tj
+T* (Governing Law: State of Delaware.) Tj
+T* (Term: Initial term of twelve \(12\) months. Auto-renews for successive) Tj
+T* (twelve \(12\) month periods unless either party gives sixty \(60\) days) Tj
+T* (written notice of non-renewal before the end of the then-current term.) Tj
+T* (Termination for convenience: Customer may terminate with ninety \(90\) days notice.) Tj
+T* (Fees: Net thirty \(30\) days from invoice. Late fees of 1.5% per month.) Tj
+T* (Refunds: Enterprise plans include a thirty \(30\) day refund window from) Tj
+T* (the contract start date. Refund requests must be submitted in writing.) Tj
+T* (Limitation of Liability: Aggregate liability capped at fees paid in the) Tj
+T* (twelve \(12\) months preceding the claim. No consequential damages.) Tj
+T* (Indemnity: Provider indemnifies Customer for IP infringement claims.) Tj
+T* (Confidentiality: Survives for three \(3\) years after termination.) Tj
+T* (Data Processing: Customer data stored in United States regions only.) Tj
+T* (Breach Notification: Provider will notify Customer within seventy-two \(72\)) Tj
+T* (hours of confirming a personal data breach.) Tj
+T* (SLA: 99.5% monthly uptime. Service credits up to 10% of monthly fees.) Tj
+T* (Defined Terms: Confidential Information means non-public business information) Tj
+T* (disclosed by either party. Enterprise Plan means the paid tier listed in Exhibit A.) Tj
+ET
+endstream
+endobj
+5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000056 00000 n 
+0000000111 00000 n 
+0000000233 00000 n 
+0000001880 00000 n 
+trailer<< /Size 6 /Root 1 0 R >>
+startxref
+1948
+%%EOF

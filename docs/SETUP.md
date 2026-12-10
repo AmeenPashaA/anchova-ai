@@ -9,7 +9,7 @@
 | Database | `documind` |
 | App role | `documind` / password `documind_dev` |
 | `DATABASE_URL` | `postgresql://documind:documind_dev@127.0.0.1:5432/documind?schema=public` |
-| Schema | `sqlScripts/` → `"SchemaVersion"` (baseline **1–4**); Prisma Client from `schema.prisma` |
+| Schema | `sqlScripts/` → `"SchemaVersion"` (baseline **1–6**); Prisma Client from `schema.prisma` |
 
 If Postgres was stopped: `sudo systemctl start postgresql`
 
@@ -70,6 +70,11 @@ npm run dev
 ```
 
 Schema discipline: [`docs/SQL-Schema-Changes.md`](SQL-Schema-Changes.md) · [`sqlScripts/README_VERSIONING.md`](../sqlScripts/README_VERSIONING.md)
+
+## Demo samples
+
+Interview walkthrough: [`DEMO.md`](DEMO.md)  
+Sample PDFs: [`samples/`](../samples/)
 
 ## Troubleshooting
 

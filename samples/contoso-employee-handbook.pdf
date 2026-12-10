@@ -1,0 +1,44 @@
+%PDF-1.4
+1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj
+2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj
+3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources<< /Font<< /F1 5 0 R >> >> >>endobj
+4 0 obj<< /Length 1417 >>stream
+BT
+/F1 11 Tf
+50 740 Td
+14 TL
+(CONTOSO RETAIL EMPLOYEE HANDBOOK) Tj
+T* (Last updated: March 1, 2025) Tj
+T* (Parties / Audience: Contoso Retail LLC employees and contractors.) Tj
+T* (PTO: Full-time employees receive twenty \(20\) days paid time off per year,) Tj
+T* (accruing monthly. Unused PTO may carry over up to five \(5\) days.) Tj
+T* (Sick Leave: Ten \(10\) sick days per calendar year.) Tj
+T* (Remote Work: Hybrid expectation of three \(3\) office days per week unless) Tj
+T* (approved otherwise by a manager in writing.) Tj
+T* (Probation: New hires have a ninety \(90\) day probation period.) Tj
+T* (Notice Period: Employees must provide two \(2\) weeks written notice to resign.) Tj
+T* (Disciplinary Process: Verbal warning, written warning, then termination for) Tj
+T* (repeated policy violations. Immediate termination for gross misconduct.) Tj
+T* (Harassment Reporting: Report to HR at hr@contoso.example or anonymous hotline.) Tj
+T* (Deadlines: Annual compliance training must be completed by December 15 each year.) Tj
+T* (Benefits enrollment deadline is within thirty \(30\) days of start date.) Tj
+T* (Confidentiality: Employee must protect customer and company data.) Tj
+T* (Risks: Unauthorized sharing of customer PII may result in termination.) Tj
+T* (Defined Terms: Hybrid Work means a mix of office and remote days.) Tj
+T* (Gross Misconduct includes theft, harassment, or data exfiltration.) Tj
+ET
+endstream
+endobj
+5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000056 00000 n 
+0000000111 00000 n 
+0000000233 00000 n 
+0000001700 00000 n 
+trailer<< /Size 6 /Root 1 0 R >>
+startxref
+1768
+%%EOF

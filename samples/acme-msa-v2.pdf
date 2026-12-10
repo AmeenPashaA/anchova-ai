@@ -1,0 +1,48 @@
+%PDF-1.4
+1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj
+2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj
+3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources<< /Font<< /F1 5 0 R >> >> >>endobj
+4 0 obj<< /Length 1691 >>stream
+BT
+/F1 11 Tf
+50 740 Td
+14 TL
+(ACME SERVICES MASTER SERVICES AGREEMENT \(v2\)) Tj
+T* (Effective Date: June 1, 2025) Tj
+T* (Parties: Acme Cloud Inc. \(Provider\) and Contoso Retail LLC \(Customer\).) Tj
+T* (Governing Law: State of Delaware.) Tj
+T* (Term: Initial term of twenty-four \(24\) months. Auto-renews for twelve \(12\)) Tj
+T* (month periods unless either party gives thirty \(30\) days written notice.) Tj
+T* (Termination for convenience: Customer may terminate with thirty \(30\) days notice) Tj
+T* (after the first twelve months.) Tj
+T* (Fees: Net fifteen \(15\) days from invoice. Late fees of 2% per month.) Tj
+T* (Refunds: Enterprise plans include a fourteen \(14\) day refund window from) Tj
+T* (the contract start date. No refunds after go-live for custom integrations.) Tj
+T* (Limitation of Liability: Aggregate liability capped at fees paid in the) Tj
+T* (six \(6\) months preceding the claim. No consequential damages except for) Tj
+T* (data breach caused by Provider gross negligence.) Tj
+T* (Indemnity: Mutual indemnity for IP infringement and third-party claims.) Tj
+T* (Confidentiality: Survives for five \(5\) years after termination.) Tj
+T* (Data Processing: Customer data may be stored in US and EU regions.) Tj
+T* (Subprocessors must be listed at trust.acme.example.) Tj
+T* (Breach Notification: Provider will notify Customer within twenty-four \(24\)) Tj
+T* (hours of confirming a personal data breach.) Tj
+T* (SLA: 99.9% monthly uptime. Service credits up to 25% of monthly fees.) Tj
+T* (Defined Terms: Confidential Information means non-public business information.) Tj
+T* (Enterprise Plan means the paid tier listed in Exhibit A including Premium Support.) Tj
+ET
+endstream
+endobj
+5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000056 00000 n 
+0000000111 00000 n 
+0000000233 00000 n 
+0000001974 00000 n 
+trailer<< /Size 6 /Root 1 0 R >>
+startxref
+2042
+%%EOF

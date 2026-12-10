@@ -47,3 +47,39 @@ export async function similaritySearch(
   );
   return results;
 }
+
+export type LibraryHit = SimilarChunk & {
+  documentId: string;
+  documentTitle: string;
+};
+
+/** Cross-document semantic search scoped to the owner's READY docs. */
+export async function librarySimilaritySearch(
+  userId: string,
+  queryEmbedding: number[],
+  topK: number,
+): Promise<LibraryHit[]> {
+  const vector = vectorLiteral(queryEmbedding);
+  return prisma.$queryRawUnsafe<LibraryHit[]>(
+    `
+    SELECT
+      c.id,
+      c.content,
+      c."chunkIndex",
+      c."pageNumber",
+      c."documentId",
+      d.title AS "documentTitle",
+      (c.embedding <=> $1::vector) AS distance
+    FROM "DocumentChunk" c
+    INNER JOIN "Document" d ON d.id = c."documentId"
+    WHERE d."userId" = $2
+      AND d.status = 'READY'
+      AND c.embedding IS NOT NULL
+    ORDER BY c.embedding <=> $1::vector
+    LIMIT $3
+    `,
+    vector,
+    userId,
+    topK,
+  );
+}

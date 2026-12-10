@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository.
 
 ## Project purpose
 
-Portfolio-grade **Full Stack + RAG** app: private PDF intelligence with grounded answers, citations, confidence, structured insights, and two-document compare — differentiated from open-world ChatGPT/Grok chat.
+Portfolio-grade **Full Stack + RAG workspace**: private PDF intelligence with grounded answers, diligence playbooks, intelligence hubs, collections, dashboard, search, evidence packs, and activity audit — differentiated from open-world ChatGPT/Grok chat.
 
 ## Stack (locked)
 
@@ -45,7 +45,7 @@ Portfolio-grade **Full Stack + RAG** app: private PDF intelligence with grounded
 5. Question → embed → cosine similarity (`<=>`) scoped to document
 6. **Grounding gate** (`RAG_MAX_DISTANCE`); Strict mode refuses weak hits
 7. Top-k chunks → LLM prompt → answer + citations + confidence + retrievalMeta
-8. Persist chat messages (or CompareExchange for A/B)
+8. Persist chat messages (or CompareExchange / PlaybookRun / EvidencePack)
 
 ## Environment
 

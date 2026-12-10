@@ -18,14 +18,18 @@ export function ComparePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [latest, setLatest] = useState<CompareExchange | null>(null);
+  const [templates, setTemplates] = useState<Array<{ key: string; label: string; question: string }>>(
+    [],
+  );
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const [docsRes, histRes] = await Promise.all([
+        const [docsRes, histRes, tplRes] = await Promise.all([
           api.get("/documents"),
           api.get("/compare"),
+          api.get("/compare/templates"),
         ]);
         if (cancelled) return;
         const ready = (docsRes.data.data.documents as DocumentItem[]).filter(
@@ -33,6 +37,7 @@ export function ComparePage() {
         );
         setDocuments(ready);
         setHistory(histRes.data.data.exchanges);
+        setTemplates(tplRes.data.data.templates);
         if (ready[0]) setDocumentAId(ready[0].id);
         if (ready[1]) setDocumentBId(ready[1].id);
       } catch (err) {
@@ -133,6 +138,20 @@ export function ComparePage() {
               </select>
             </label>
           </div>
+          {templates.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {templates.map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  className="rounded-xl border border-ink-800/10 bg-white/70 px-3 py-1.5 text-xs font-medium"
+                  onClick={() => setQuestion(t.question)}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
           <label className="block space-y-1.5">
             <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-700/70">
               Question

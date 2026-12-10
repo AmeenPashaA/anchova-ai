@@ -8,6 +8,14 @@ import { splitText } from "../../services/chunking.service.js";
 import { embedTexts } from "../../services/embedding.service.js";
 import { storeChunkEmbeddings } from "../../services/vector.service.js";
 import { generateDocumentInsights } from "../../services/insights.service.js";
+import { extractGlossary } from "../../services/glossary.service.js";
+import { scanDocumentSensitivity } from "../../services/sensitivity.service.js";
+import { suggestTags } from "../../services/autotag.service.js";
+import {
+  extractRedFlags,
+  scoreDocumentHealth,
+} from "../../services/redflags.service.js";
+import { logActivity } from "../../services/activity.service.js";
 
 const documentSelect = {
   id: true,
@@ -20,6 +28,14 @@ const documentSelect = {
   summary: true,
   suggestedQuestions: true,
   structuredInsights: true,
+  tags: true,
+  isFavorite: true,
+  isPinned: true,
+  lastOpenedAt: true,
+  glossary: true,
+  sensitivityReport: true,
+  redFlags: true,
+  healthScore: true,
   createdAt: true,
   updatedAt: true,
   _count: { select: { chunks: true, messages: true } },
@@ -140,6 +156,169 @@ export async function regenerateInsights(userId: string, documentId: string) {
     if (err instanceof AppError) throw err;
     console.error("regenerateInsights failed", err);
     throw new AppError("Unable to regenerate insights", 502);
+  }
+}
+
+export async function updateDocumentMeta(
+  userId: string,
+  documentId: string,
+  input: { tags?: string[]; isFavorite?: boolean; isPinned?: boolean; title?: string },
+) {
+  await assertOwnedDocument(documentId, userId);
+  await prisma.document.update({
+    where: { id: documentId },
+    data: {
+      ...(input.tags !== undefined ? { tags: input.tags } : {}),
+      ...(input.isFavorite !== undefined ? { isFavorite: input.isFavorite } : {}),
+      ...(input.isPinned !== undefined ? { isPinned: input.isPinned } : {}),
+      ...(input.title !== undefined ? { title: input.title } : {}),
+    },
+  });
+  return getDocument(userId, documentId);
+}
+
+export async function markOpened(userId: string, documentId: string) {
+  await assertOwnedDocument(documentId, userId);
+  await prisma.document.update({
+    where: { id: documentId },
+    data: { lastOpenedAt: new Date() },
+  });
+  return getDocument(userId, documentId);
+}
+
+export async function listChunks(userId: string, documentId: string) {
+  await assertOwnedDocument(documentId, userId);
+  return prisma.documentChunk.findMany({
+    where: { documentId },
+    orderBy: { chunkIndex: "asc" },
+    select: {
+      id: true,
+      chunkIndex: true,
+      pageNumber: true,
+      tokenCount: true,
+      content: true,
+    },
+  });
+}
+
+export async function autoTagDocument(userId: string, documentId: string) {
+  const doc = await assertOwnedDocument(documentId, userId);
+  if (doc.status !== "READY") throw new AppError("Document must be READY", 409);
+  const suggested = await suggestTags(documentId, doc.title);
+  const existing = Array.isArray(doc.tags) ? (doc.tags as string[]) : [];
+  const merged = [...new Set([...existing, ...suggested])].slice(0, 20);
+  await prisma.document.update({
+    where: { id: documentId },
+    data: { tags: merged },
+  });
+  await logActivity({
+    userId,
+    documentId,
+    type: "auto_tag",
+    summary: `Auto-tagged “${doc.title}” (${suggested.length} suggestions)`,
+  });
+  return getDocument(userId, documentId);
+}
+
+export async function runRedFlagScan(userId: string, documentId: string) {
+  const doc = await assertOwnedDocument(documentId, userId);
+  if (doc.status !== "READY") throw new AppError("Document must be READY", 409);
+  const flags = await extractRedFlags(documentId, doc.title);
+  const sensitivity = doc.sensitivityReport as { findingCount?: number } | null;
+  const healthScore = scoreDocumentHealth({
+    redFlagCount: flags.length,
+    sensitivityFindingCount: sensitivity?.findingCount || 0,
+  });
+  await prisma.document.update({
+    where: { id: documentId },
+    data: { redFlags: flags, healthScore },
+  });
+  await logActivity({
+    userId,
+    documentId,
+    type: "red_flag_scan",
+    summary: `Red-flag scan on “${doc.title}” found ${flags.length} flags`,
+  });
+  return getDocument(userId, documentId);
+}
+
+export async function bulkUpdateDocuments(
+  userId: string,
+  input: {
+    documentIds: string[];
+    isFavorite?: boolean;
+    isPinned?: boolean;
+    addTag?: string;
+  },
+) {
+  const owned = await prisma.document.findMany({
+    where: { userId, id: { in: input.documentIds } },
+    select: { id: true, tags: true },
+  });
+  if (!owned.length) throw new AppError("No matching documents", 404);
+
+  for (const doc of owned) {
+    const tags = Array.isArray(doc.tags) ? [...(doc.tags as string[])] : [];
+    if (input.addTag && !tags.includes(input.addTag)) tags.push(input.addTag);
+    await prisma.document.update({
+      where: { id: doc.id },
+      data: {
+        ...(input.isFavorite !== undefined ? { isFavorite: input.isFavorite } : {}),
+        ...(input.isPinned !== undefined ? { isPinned: input.isPinned } : {}),
+        ...(input.addTag ? { tags: tags.slice(0, 20) } : {}),
+      },
+    });
+  }
+
+  return listDocuments(userId);
+}
+
+export async function bulkDeleteDocuments(userId: string, documentIds: string[]) {
+  const owned = await prisma.document.findMany({
+    where: { userId, id: { in: documentIds } },
+    select: { id: true },
+  });
+  const ids = owned.map((d) => d.id);
+  if (!ids.length) return { deleted: 0 };
+  await prisma.document.deleteMany({ where: { id: { in: ids }, userId } });
+  return { deleted: ids.length };
+}
+
+export async function regenerateGlossary(userId: string, documentId: string) {
+  const doc = await assertOwnedDocument(documentId, userId);
+  if (doc.status !== "READY") {
+    throw new AppError("Document must be ready before extracting glossary", 409);
+  }
+  try {
+    const terms = await extractGlossary(documentId, doc.title);
+    await prisma.document.update({
+      where: { id: documentId },
+      data: { glossary: terms },
+    });
+    return getDocument(userId, documentId);
+  } catch (err) {
+    if (err instanceof AppError) throw err;
+    console.error("regenerateGlossary failed", err);
+    throw new AppError("Unable to extract glossary", 502);
+  }
+}
+
+export async function runSensitivityScan(userId: string, documentId: string) {
+  const doc = await assertOwnedDocument(documentId, userId);
+  if (doc.status !== "READY") {
+    throw new AppError("Document must be ready before sensitivity scan", 409);
+  }
+  try {
+    const report = await scanDocumentSensitivity(documentId);
+    await prisma.document.update({
+      where: { id: documentId },
+      data: { sensitivityReport: report },
+    });
+    return getDocument(userId, documentId);
+  } catch (err) {
+    if (err instanceof AppError) throw err;
+    console.error("runSensitivityScan failed", err);
+    throw new AppError("Unable to run sensitivity scan", 500);
   }
 }
 

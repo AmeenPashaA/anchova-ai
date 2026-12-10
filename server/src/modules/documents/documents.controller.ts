@@ -50,3 +50,58 @@ export async function regenerateInsights(req: Request, res: Response) {
   const document = await documentsService.regenerateInsights(req.user!.id, req.params.id);
   res.json({ success: true, data: { document } });
 }
+
+export async function updateMeta(req: Request, res: Response) {
+  const document = await documentsService.updateDocumentMeta(req.user!.id, req.params.id, {
+    tags: req.body.tags,
+    isFavorite: req.body.isFavorite,
+    isPinned: req.body.isPinned,
+    title: req.body.title,
+  });
+  res.json({ success: true, data: { document } });
+}
+
+export async function regenerateGlossary(req: Request, res: Response) {
+  const document = await documentsService.regenerateGlossary(req.user!.id, req.params.id);
+  res.json({ success: true, data: { document } });
+}
+
+export async function sensitivityScan(req: Request, res: Response) {
+  const document = await documentsService.runSensitivityScan(req.user!.id, req.params.id);
+  res.json({ success: true, data: { document } });
+}
+
+export async function markOpened(req: Request, res: Response) {
+  const document = await documentsService.markOpened(req.user!.id, req.params.id);
+  res.json({ success: true, data: { document } });
+}
+
+export async function listChunks(req: Request, res: Response) {
+  const chunks = await documentsService.listChunks(req.user!.id, req.params.id);
+  res.json({ success: true, data: { chunks } });
+}
+
+export async function autoTag(req: Request, res: Response) {
+  const document = await documentsService.autoTagDocument(req.user!.id, req.params.id);
+  res.json({ success: true, data: { document } });
+}
+
+export async function redFlagScan(req: Request, res: Response) {
+  const document = await documentsService.runRedFlagScan(req.user!.id, req.params.id);
+  res.json({ success: true, data: { document } });
+}
+
+export async function bulkUpdate(req: Request, res: Response) {
+  const documents = await documentsService.bulkUpdateDocuments(req.user!.id, {
+    documentIds: req.body.documentIds,
+    isFavorite: req.body.isFavorite,
+    isPinned: req.body.isPinned,
+    addTag: req.body.addTag,
+  });
+  res.json({ success: true, data: { documents } });
+}
+
+export async function bulkDelete(req: Request, res: Response) {
+  const result = await documentsService.bulkDeleteDocuments(req.user!.id, req.body.documentIds);
+  res.json({ success: true, data: result });
+}

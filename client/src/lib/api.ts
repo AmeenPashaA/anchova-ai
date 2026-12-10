@@ -68,6 +68,24 @@ export type StructuredInsights = {
   risks: string[];
 };
 
+export type GlossaryTerm = {
+  term: string;
+  definition: string;
+  pageHint?: string;
+};
+
+export type SensitivityReport = {
+  scannedChunks: number;
+  findingCount: number;
+  riskLevel: "low" | "medium" | "high";
+  findings: Array<{
+    type: string;
+    count: number;
+    samples: Array<{ excerpt: string; chunkIndex: number; pageNumber: number | null }>;
+  }>;
+  scannedAt: string;
+};
+
 export type DocumentItem = {
   id: string;
   title: string;
@@ -79,9 +97,25 @@ export type DocumentItem = {
   summary?: string | null;
   suggestedQuestions?: string[] | null;
   structuredInsights?: StructuredInsights | null;
+  tags?: string[] | null;
+  isFavorite?: boolean;
+  isPinned?: boolean;
+  lastOpenedAt?: string | null;
+  glossary?: GlossaryTerm[] | null;
+  sensitivityReport?: SensitivityReport | null;
+  redFlags?: Array<{ severity: string; title: string; detail: string }> | null;
+  healthScore?: number | null;
   createdAt: string;
   updatedAt: string;
   _count?: { chunks: number; messages: number };
+};
+
+export type DocumentNote = {
+  id: string;
+  documentId: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type Citation = {

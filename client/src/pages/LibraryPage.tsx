@@ -9,6 +9,9 @@ import {
   RefreshCw,
   Search,
   GitCompareArrows,
+  Star,
+  Pin,
+  Tags,
 } from "lucide-react";
 import api, { type DocumentItem } from "../lib/api";
 import { Button } from "../components/ui/Button";
@@ -38,7 +41,10 @@ export function LibraryPage() {
   const [error, setError] = useState("");
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
   const [retryingId, setRetryingId] = useState<string | null>(null);
+  const [tagDraft, setTagDraft] = useState<Record<string, string>>({});
   const inputRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -74,15 +80,18 @@ export function LibraryPage() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return documents.filter((doc) => {
+      if (favoritesOnly && !doc.isFavorite) return false;
       if (statusFilter !== "ALL" && doc.status !== statusFilter) return false;
       if (!q) return true;
+      const tags = Array.isArray(doc.tags) ? doc.tags.join(" ") : "";
       return (
         doc.title.toLowerCase().includes(q) ||
         doc.originalName.toLowerCase().includes(q) ||
-        (doc.summary || "").toLowerCase().includes(q)
+        (doc.summary || "").toLowerCase().includes(q) ||
+        tags.toLowerCase().includes(q)
       );
     });
-  }, [documents, query, statusFilter]);
+  }, [documents, query, statusFilter, favoritesOnly]);
 
   async function onUpload(file: File | undefined) {
     if (!file) return;
@@ -119,6 +128,80 @@ export function LibraryPage() {
     }
   }
 
+  async function onToggleFavorite(doc: DocumentItem) {
+    try {
+      const res = await api.patch(`/documents/${doc.id}`, { isFavorite: !doc.isFavorite });
+      const updated = res.data.data.document as DocumentItem;
+      setDocuments((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+    } catch (err) {
+      setError(getErrorMessage(err, "Could not update favorite"));
+    }
+  }
+
+  async function onTogglePin(doc: DocumentItem) {
+    try {
+      const res = await api.patch(`/documents/${doc.id}`, { isPinned: !doc.isPinned });
+      const updated = res.data.data.document as DocumentItem;
+      setDocuments((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+    } catch (err) {
+      setError(getErrorMessage(err, "Could not update pin"));
+    }
+  }
+
+  async function onAutoTag(doc: DocumentItem) {
+    try {
+      const res = await api.post(`/documents/${doc.id}/auto-tag`);
+      const updated = res.data.data.document as DocumentItem;
+      setDocuments((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+    } catch (err) {
+      setError(getErrorMessage(err, "Auto-tag failed"));
+    }
+  }
+
+  function toggleSelect(id: string) {
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
+  async function onBulkFavorite() {
+    if (!selected.length) return;
+    try {
+      const res = await api.post("/documents/bulk-update", {
+        documentIds: selected,
+        isFavorite: true,
+      });
+      setDocuments(res.data.data.documents);
+      setSelected([]);
+    } catch (err) {
+      setError(getErrorMessage(err, "Bulk update failed"));
+    }
+  }
+
+  async function onBulkDelete() {
+    if (!selected.length || !confirm(`Delete ${selected.length} documents?`)) return;
+    try {
+      await api.post("/documents/bulk-delete", { documentIds: selected });
+      setDocuments((prev) => prev.filter((d) => !selected.includes(d.id)));
+      setSelected([]);
+    } catch (err) {
+      setError(getErrorMessage(err, "Bulk delete failed"));
+    }
+  }
+
+  async function onAddTag(doc: DocumentItem) {
+    const next = (tagDraft[doc.id] || "").trim();
+    if (!next) return;
+    const existing = Array.isArray(doc.tags) ? doc.tags : [];
+    if (existing.includes(next)) return;
+    try {
+      const res = await api.patch(`/documents/${doc.id}`, { tags: [...existing, next].slice(0, 20) });
+      const updated = res.data.data.document as DocumentItem;
+      setDocuments((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+      setTagDraft((prev) => ({ ...prev, [doc.id]: "" }));
+    } catch (err) {
+      setError(getErrorMessage(err, "Could not save tag"));
+    }
+  }
+
   async function onRetry(id: string) {
     setRetryingId(id);
     setError("");
@@ -138,11 +221,21 @@ export function LibraryPage() {
         <div>
           <h1 className="font-display text-4xl font-700 tracking-tight text-ink-950">Library</h1>
           <p className="mt-2 max-w-xl text-sm text-ink-700/75">
-            Index private PDFs → structured insights → grounded streaming Q&A with confidence.
-            Compare two policies when you need agreements vs differences.
+            Private PDF workspace with tags, favorites, grounded chat, playbooks, deadlines, and
+            evidence packs — built for real document work, not open-web chat.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {selected.length > 0 ? (
+            <>
+              <Button variant="ghost" onClick={() => void onBulkFavorite()}>
+                Favorite {selected.length}
+              </Button>
+              <Button variant="ghost" onClick={() => void onBulkDelete()}>
+                Delete {selected.length}
+              </Button>
+            </>
+          ) : null}
           <Link to="/app/compare">
             <Button variant="ghost">
               <GitCompareArrows className="h-4 w-4" />
@@ -177,6 +270,19 @@ export function LibraryPage() {
             />
           </label>
           <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => setFavoritesOnly((v) => !v)}
+              className={cn(
+                "inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-wider transition",
+                favoritesOnly
+                  ? "bg-ink-900 text-foam-50"
+                  : "border border-ink-800/10 bg-white/70 text-ink-700 hover:border-tide-500/30",
+              )}
+            >
+              <Star className="h-3.5 w-3.5" />
+              Favorites
+            </button>
             {(["ALL", "READY", "PROCESSING", "FAILED"] as StatusFilter[]).map((status) => (
               <button
                 key={status}
@@ -236,19 +342,93 @@ export function LibraryPage() {
                     {doc._count ? ` · ${doc._count.messages} messages` : ""}
                   </p>
                 </div>
-                <span
-                  className={cn(
-                    "rounded-lg px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider",
-                    statusStyles(doc.status),
-                  )}
-                >
-                  {doc.status === "PROCESSING" ? "Indexing…" : doc.status.toLowerCase()}
-                </span>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(doc.id)}
+                    onChange={() => toggleSelect(doc.id)}
+                    aria-label="Select document"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => void onTogglePin(doc)}
+                    className="rounded-lg p-1.5 hover:bg-ink-900/5"
+                    aria-label="Toggle pin"
+                  >
+                    <Pin
+                      className={cn(
+                        "h-4 w-4",
+                        doc.isPinned ? "text-tide-600" : "text-ink-700/40",
+                      )}
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void onToggleFavorite(doc)}
+                    className="rounded-lg p-1.5 hover:bg-ink-900/5"
+                    aria-label="Toggle favorite"
+                  >
+                    <Star
+                      className={cn(
+                        "h-4 w-4",
+                        doc.isFavorite ? "fill-ember-400 text-ember-500" : "text-ink-700/40",
+                      )}
+                    />
+                  </button>
+                  <span
+                    className={cn(
+                      "rounded-lg px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider",
+                      statusStyles(doc.status),
+                    )}
+                  >
+                    {doc.status === "PROCESSING" ? "Indexing…" : doc.status.toLowerCase()}
+                  </span>
+                </div>
               </div>
 
               {doc.summary ? (
                 <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-ink-700/75">{doc.summary}</p>
               ) : null}
+
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                {(Array.isArray(doc.tags) ? doc.tags : []).map((tag) => (
+                  <span
+                    key={tag}
+                    className="rounded-lg bg-foam-200/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-800"
+                  >
+                    {tag}
+                  </span>
+                ))}
+                <input
+                  className="input-field h-8 max-w-[140px] px-2 text-xs"
+                  placeholder="Add tag"
+                  value={tagDraft[doc.id] || ""}
+                  onChange={(e) =>
+                    setTagDraft((prev) => ({ ...prev, [doc.id]: e.target.value }))
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      void onAddTag(doc);
+                    }
+                  }}
+                />
+                {doc.status === "READY" ? (
+                  <button
+                    type="button"
+                    className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-tide-700"
+                    onClick={() => void onAutoTag(doc)}
+                  >
+                    <Tags className="h-3 w-3" />
+                    Auto-tag
+                  </button>
+                ) : null}
+                {typeof doc.healthScore === "number" ? (
+                  <span className="text-[10px] text-ink-700/55">
+                    health {Math.round(doc.healthScore * 100)}%
+                  </span>
+                ) : null}
+              </div>
 
               {doc.status === "FAILED" && doc.errorMessage ? (
                 <p className="mt-3 text-xs text-danger">{doc.errorMessage}</p>

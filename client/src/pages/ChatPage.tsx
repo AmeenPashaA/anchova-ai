@@ -13,6 +13,12 @@ import {
   Sparkles,
   ShieldCheck,
   ShieldAlert,
+  Bookmark,
+  StickyNote,
+  ScanSearch,
+  BookMarked,
+  Flag,
+  Layers,
 } from "lucide-react";
 import api, {
   streamChat,
@@ -20,6 +26,8 @@ import api, {
   type ChatMessage,
   type Citation,
   type DocumentItem,
+  type DocumentNote,
+  type GlossaryTerm,
   type StructuredInsights,
 } from "../lib/api";
 import { Button } from "../components/ui/Button";
@@ -134,24 +142,42 @@ export function ChatPage() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [insightsBusy, setInsightsBusy] = useState(false);
+  const [toolBusy, setToolBusy] = useState("");
+  const [notes, setNotes] = useState<DocumentNote[]>([]);
+  const [noteText, setNoteText] = useState("");
+  const [roleTemplates, setRoleTemplates] = useState<string[]>([]);
+  const [chunks, setChunks] = useState<
+    Array<{ id: string; chunkIndex: number; pageNumber: number | null; content: string }>
+  >([]);
+  const [showChunks, setShowChunks] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   const suggestions = useMemo(() => suggestionsOf(document), [document]);
   const structured = useMemo(() => asStructured(document), [document]);
+  const glossary = useMemo(() => {
+    const raw = document?.glossary;
+    return Array.isArray(raw) ? (raw as GlossaryTerm[]) : [];
+  }, [document]);
 
   useEffect(() => {
     if (!id) return;
     let cancelled = false;
     (async () => {
       try {
-        const [docRes, msgRes] = await Promise.all([
+        const [docRes, msgRes, notesRes, pbRes] = await Promise.all([
           api.get(`/documents/${id}`),
           api.get(`/documents/${id}/messages`),
+          api.get(`/documents/${id}/notes`),
+          api.get("/playbooks"),
         ]);
         if (cancelled) return;
         setDocument(docRes.data.data.document);
         setMessages(msgRes.data.data.messages);
+        setNotes(notesRes.data.data.notes);
+        const playbooks = pbRes.data.data.playbooks as Array<{ questions: string[] }>;
+        setRoleTemplates(playbooks.flatMap((p) => p.questions).slice(0, 8));
+        void api.post(`/documents/${id}/open`).catch(() => undefined);
       } catch (err) {
         if (!cancelled) setError(getErrorMessage(err, "Failed to load chat"));
       } finally {
@@ -257,6 +283,27 @@ export function ChatPage() {
     URL.revokeObjectURL(url);
   }
 
+  function onExportHtml() {
+    const body = messages
+      .map((m) => {
+        const role = m.role === "user" ? "You" : "DocuMind";
+        const conf =
+          m.role === "assistant" && typeof m.confidenceScore === "number"
+            ? `<p><em>Confidence ${Math.round(m.confidenceScore * 100)}% · grounded: ${m.grounded ? "yes" : "no"}</em></p>`
+            : "";
+        return `<section><h2>${role}</h2>${conf}<p>${m.content.replace(/</g, "&lt;").replace(/\n/g, "<br/>")}</p></section>`;
+      })
+      .join("\n");
+    const html = `<!doctype html><html><head><meta charset="utf-8"/><title>${document?.title || "DocuMind chat"}</title></head><body><h1>${document?.title || "DocuMind chat"}</h1>${body}</body></html>`;
+    const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = window.document.createElement("a");
+    a.href = url;
+    a.download = `${(document?.title || "documind-chat").replace(/\s+/g, "-").toLowerCase()}.html`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function onRegenerateInsights() {
     if (!id) return;
     setInsightsBusy(true);
@@ -268,6 +315,109 @@ export function ChatPage() {
       setError(getErrorMessage(err, "Could not regenerate insights"));
     } finally {
       setInsightsBusy(false);
+    }
+  }
+
+  async function onBookmark(messageId: string) {
+    if (!id) return;
+    try {
+      await api.post("/bookmarks", { documentId: id, messageId });
+    } catch (err) {
+      setError(getErrorMessage(err, "Could not bookmark answer"));
+    }
+  }
+
+  async function onGlossary() {
+    if (!id) return;
+    setToolBusy("glossary");
+    setError("");
+    try {
+      const res = await api.post(`/documents/${id}/glossary`);
+      setDocument(res.data.data.document);
+    } catch (err) {
+      setError(getErrorMessage(err, "Glossary extraction failed"));
+    } finally {
+      setToolBusy("");
+    }
+  }
+
+  async function onSensitivity() {
+    if (!id) return;
+    setToolBusy("sensitivity");
+    setError("");
+    try {
+      const res = await api.post(`/documents/${id}/sensitivity`);
+      setDocument(res.data.data.document);
+    } catch (err) {
+      setError(getErrorMessage(err, "Sensitivity scan failed"));
+    } finally {
+      setToolBusy("");
+    }
+  }
+
+  async function onAddNote(e: FormEvent) {
+    e.preventDefault();
+    if (!id || !noteText.trim()) return;
+    try {
+      const res = await api.post(`/documents/${id}/notes`, { content: noteText.trim() });
+      setNotes((prev) => [res.data.data.note, ...prev]);
+      setNoteText("");
+    } catch (err) {
+      setError(getErrorMessage(err, "Could not save note"));
+    }
+  }
+
+  async function onEvidencePack() {
+    if (!id) return;
+    setToolBusy("evidence");
+    setError("");
+    try {
+      await api.post("/evidence-packs", { documentId: id });
+    } catch (err) {
+      setError(getErrorMessage(err, "Could not create evidence pack"));
+    } finally {
+      setToolBusy("");
+    }
+  }
+
+  async function onRedFlags() {
+    if (!id) return;
+    setToolBusy("redflags");
+    setError("");
+    try {
+      const res = await api.post(`/documents/${id}/red-flags`);
+      setDocument(res.data.data.document);
+    } catch (err) {
+      setError(getErrorMessage(err, "Red-flag scan failed"));
+    } finally {
+      setToolBusy("");
+    }
+  }
+
+  async function onLoadChunks() {
+    if (!id) return;
+    setToolBusy("chunks");
+    try {
+      const res = await api.get(`/documents/${id}/chunks`);
+      setChunks(res.data.data.chunks);
+      setShowChunks(true);
+    } catch (err) {
+      setError(getErrorMessage(err, "Could not load chunks"));
+    } finally {
+      setToolBusy("");
+    }
+  }
+
+  async function onRegenerate(messageId: string) {
+    if (!id) return;
+    try {
+      const res = await api.post(`/documents/${id}/messages/${messageId}/regenerate`, {
+        strictMode,
+      });
+      const updated = res.data.data.message as ChatMessage;
+      setMessages((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+    } catch (err) {
+      setError(getErrorMessage(err, "Regenerate failed"));
     }
   }
 
@@ -284,7 +434,7 @@ export function ChatPage() {
       <div className="mb-6 flex items-start justify-between gap-4">
         <div>
           <Link
-            to="/app"
+            to="/app/library"
             className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-700/70 hover:text-ink-900"
           >
             <ArrowLeft className="h-4 w-4" />
@@ -305,6 +455,10 @@ export function ChatPage() {
           </Button>
           <Button variant="ghost" onClick={onExport} title="Export chat as Markdown">
             <Download className="h-4 w-4" />
+            MD
+          </Button>
+          <Button variant="ghost" onClick={onExportHtml} title="Export chat as HTML">
+            HTML
           </Button>
         </div>
       </div>
@@ -332,19 +486,176 @@ export function ChatPage() {
 
       {structured ? <StructuredPanel data={structured} /> : null}
 
-      {suggestions.length > 0 && messages.length === 0 ? (
-        <div className="mb-4 flex flex-wrap gap-2">
-          {suggestions.map((q) => (
-            <button
-              key={q}
-              type="button"
-              disabled={asking || document?.status !== "READY"}
-              onClick={() => void ask(q)}
-              className="rounded-xl border border-ink-800/10 bg-white/70 px-3 py-2 text-left text-xs font-medium text-ink-800 transition hover:border-tide-500/40 hover:bg-white disabled:opacity-50"
-            >
-              {q}
-            </button>
+      <div className="mb-4 flex flex-wrap gap-2">
+        <Button
+          variant="ghost"
+          disabled={toolBusy === "glossary" || document?.status !== "READY"}
+          onClick={() => void onGlossary()}
+        >
+          <BookMarked className="h-4 w-4" />
+          {toolBusy === "glossary" ? "Extracting…" : "Glossary"}
+        </Button>
+        <Button
+          variant="ghost"
+          disabled={toolBusy === "sensitivity" || document?.status !== "READY"}
+          onClick={() => void onSensitivity()}
+        >
+          <ScanSearch className="h-4 w-4" />
+          {toolBusy === "sensitivity" ? "Scanning…" : "PII scan"}
+        </Button>
+        <Button
+          variant="ghost"
+          disabled={toolBusy === "evidence" || document?.status !== "READY"}
+          onClick={() => void onEvidencePack()}
+        >
+          <Download className="h-4 w-4" />
+          {toolBusy === "evidence" ? "Packing…" : "Evidence pack"}
+        </Button>
+        <Button
+          variant="ghost"
+          disabled={toolBusy === "redflags" || document?.status !== "READY"}
+          onClick={() => void onRedFlags()}
+        >
+          <Flag className="h-4 w-4" />
+          {toolBusy === "redflags" ? "Scanning…" : "Red flags"}
+        </Button>
+        <Button
+          variant="ghost"
+          disabled={toolBusy === "chunks" || document?.status !== "READY"}
+          onClick={() => void onLoadChunks()}
+        >
+          <Layers className="h-4 w-4" />
+          Chunks
+        </Button>
+      </div>
+
+      {Array.isArray(document?.redFlags) && document.redFlags.length > 0 ? (
+        <div className="surface mb-4 space-y-2 p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ember-500">
+            Red flags · health{" "}
+            {typeof document.healthScore === "number"
+              ? `${Math.round(document.healthScore * 100)}%`
+              : "n/a"}
+          </p>
+          {document.redFlags.slice(0, 6).map((f) => (
+            <div key={f.title} className="border-l-2 border-ember-400/50 pl-2 text-xs">
+              <span className="font-semibold text-ink-950">
+                [{f.severity}] {f.title}
+              </span>
+              <p className="mt-0.5 text-ink-700/80">{f.detail}</p>
+            </div>
           ))}
+        </div>
+      ) : null}
+
+      {showChunks ? (
+        <div className="surface mb-4 max-h-64 space-y-2 overflow-y-auto p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-tide-700">
+            Chunk explorer ({chunks.length})
+          </p>
+          {chunks.slice(0, 30).map((c) => (
+            <div key={c.id} className="border-b border-ink-800/10 pb-2 text-xs text-ink-700/80">
+              <span className="font-semibold text-ink-900">
+                #{c.chunkIndex}
+                {c.pageNumber ? ` p.${c.pageNumber}` : ""}
+              </span>
+              <p className="mt-1 line-clamp-3">{c.content}</p>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {document?.sensitivityReport ? (
+        <div className="surface mb-4 p-4 text-xs text-ink-800">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-tide-700">
+            Sensitivity · {document.sensitivityReport.riskLevel} risk
+          </p>
+          <p className="mt-2">
+            {document.sensitivityReport.findingCount} pattern hits across{" "}
+            {document.sensitivityReport.scannedChunks} chunks
+            {document.sensitivityReport.findings.length
+              ? ` (${document.sensitivityReport.findings.map((f) => f.type).join(", ")})`
+              : ""}
+          </p>
+        </div>
+      ) : null}
+
+      {glossary.length > 0 ? (
+        <div className="surface mb-4 space-y-2 p-4">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-tide-700">
+            Defined terms
+          </p>
+          {glossary.slice(0, 8).map((term) => (
+            <div key={term.term} className="border-l-2 border-tide-400/40 pl-2 text-xs">
+              <span className="font-semibold text-ink-950">{term.term}</span>
+              <p className="mt-0.5 text-ink-700/80">{term.definition}</p>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="surface mb-4 p-4">
+        <p className="mb-2 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-tide-700">
+          <StickyNote className="h-3.5 w-3.5" />
+          Notes
+        </p>
+        <form onSubmit={onAddNote} className="mb-3 flex gap-2">
+          <input
+            className="input-field"
+            placeholder="Private note about this document…"
+            value={noteText}
+            onChange={(e) => setNoteText(e.target.value)}
+          />
+          <Button type="submit" disabled={!noteText.trim()}>
+            Add
+          </Button>
+        </form>
+        <ul className="space-y-2">
+          {notes.slice(0, 5).map((note) => (
+            <li key={note.id} className="text-xs leading-relaxed text-ink-700/80">
+              {note.content}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {(suggestions.length > 0 || roleTemplates.length > 0) && messages.length === 0 ? (
+        <div className="mb-4 space-y-3">
+          {suggestions.length > 0 ? (
+            <div className="flex flex-wrap gap-2">
+              {suggestions.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  disabled={asking || document?.status !== "READY"}
+                  onClick={() => void ask(q)}
+                  className="rounded-xl border border-ink-800/10 bg-white/70 px-3 py-2 text-left text-xs font-medium text-ink-800 transition hover:border-tide-500/40 hover:bg-white disabled:opacity-50"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {roleTemplates.length > 0 ? (
+            <div>
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-700/55">
+                Role templates
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {roleTemplates.map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    disabled={asking || document?.status !== "READY"}
+                    onClick={() => void ask(q)}
+                    className="rounded-xl border border-dashed border-ink-800/15 bg-white/50 px-3 py-2 text-left text-xs font-medium text-ink-800 transition hover:border-tide-500/40 disabled:opacity-50"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </div>
       ) : null}
 
@@ -427,6 +738,24 @@ export function ChatPage() {
                       aria-label="Mark not helpful"
                     >
                       <ThumbsDown className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      className="rounded-lg p-1.5 transition hover:bg-ink-900/5"
+                      onClick={() => void onRegenerate(msg.id)}
+                      aria-label="Regenerate answer"
+                      title="Regenerate"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      className="ml-auto rounded-lg p-1.5 transition hover:bg-ink-900/5"
+                      onClick={() => void onBookmark(msg.id)}
+                      aria-label="Bookmark answer"
+                      title="Bookmark answer"
+                    >
+                      <Bookmark className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 ) : null}

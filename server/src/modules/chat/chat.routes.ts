@@ -2,7 +2,12 @@ import { Router } from "express";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import { requireAuth } from "../../middleware/auth.js";
 import { validate } from "../../middleware/validate.js";
-import { chatHistorySchema, chatSchema, feedbackSchema } from "./chat.schema.js";
+import {
+  chatHistorySchema,
+  chatSchema,
+  feedbackSchema,
+  regenerateSchema,
+} from "./chat.schema.js";
 import * as chatController from "./chat.controller.js";
 
 const router = Router({ mergeParams: true });
@@ -41,6 +46,12 @@ router.post(
   "/:id/messages/:messageId/feedback",
   validate(feedbackSchema),
   asyncHandler(chatController.feedback),
+);
+
+router.post(
+  "/:id/messages/:messageId/regenerate",
+  validate(regenerateSchema),
+  asyncHandler(chatController.regenerate),
 );
 
 export default router;

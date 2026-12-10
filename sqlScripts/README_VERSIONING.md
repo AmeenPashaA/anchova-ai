@@ -95,5 +95,7 @@ This portfolio repo **allows** local apply when you intentionally own that risk.
 | 2 | `00002.sql` | App tables + pgvector embedding column |
 | 3 | `00003.sql` | Document summary/suggestions + answer feedback |
 | 4 | `00004.sql` | Confidence / retrieval meta / structured insights / `CompareExchange` |
+| 5 | `00005.sql` | Tags/favorites, glossary, sensitivity, notes, bookmarks, playbooks, evidence packs |
+| 6 | `00006.sql` | Collections, custom playbooks, pins, red flags, activity, saved searches |
 
 Next script number: run `SELECT MAX(version) + 1 FROM "SchemaVersion";`

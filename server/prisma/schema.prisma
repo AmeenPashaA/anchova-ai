@@ -26,14 +26,21 @@ enum AnswerFeedback {
 }
 
 model User {
-  id           String            @id @default(cuid())
-  email        String            @unique
-  name         String
-  passwordHash String
-  createdAt    DateTime          @default(now())
-  updatedAt    DateTime          @updatedAt
-  documents    Document[]
-  compares     CompareExchange[]
+  id              String            @id @default(cuid())
+  email           String            @unique
+  name            String
+  passwordHash    String
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  documents       Document[]
+  compares        CompareExchange[]
+  bookmarks       AnswerBookmark[]
+  playbookRuns    PlaybookRun[]
+  evidencePacks   EvidencePack[]
+  collections     Collection[]
+  customPlaybooks CustomPlaybook[]
+  activityEvents  ActivityEvent[]
+  savedSearches   SavedSearch[]
 }
 
 model Document {
@@ -50,16 +57,32 @@ model Document {
   summary             String?
   suggestedQuestions  Json?
   structuredInsights  Json?
+  tags                Json           @default("[]")
+  isFavorite          Boolean        @default(false)
+  isPinned            Boolean        @default(false)
+  lastOpenedAt        DateTime?
+  glossary            Json?
+  sensitivityReport   Json?
+  redFlags            Json?
+  healthScore         Float?
   createdAt           DateTime       @default(now())
   updatedAt           DateTime       @updatedAt
 
-  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  chunks    DocumentChunk[]
-  messages  ChatMessage[]
-  comparesA CompareExchange[] @relation("CompareDocA")
-  comparesB CompareExchange[] @relation("CompareDocB")
+  user                User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chunks              DocumentChunk[]
+  messages            ChatMessage[]
+  notes               DocumentNote[]
+  bookmarks           AnswerBookmark[]
+  playbookRuns        PlaybookRun[]
+  evidencePacks       EvidencePack[]
+  collectionDocuments CollectionDocument[]
+  activityEvents      ActivityEvent[]
+  comparesA           CompareExchange[]   @relation("CompareDocA")
+  comparesB           CompareExchange[]   @relation("CompareDocB")
 
   @@index([userId, createdAt])
+  @@index([userId, isFavorite])
+  @@index([userId, isPinned])
 }
 
 model DocumentChunk {
@@ -78,7 +101,7 @@ model DocumentChunk {
 }
 
 model ChatMessage {
-  id              String          @id @default(cuid())
+  id              String           @id @default(cuid())
   documentId      String
   role            MessageRole
   content         String
@@ -87,10 +110,11 @@ model ChatMessage {
   confidenceScore Float?
   grounded        Boolean?
   retrievalMeta   Json?
-  strictMode      Boolean         @default(false)
-  createdAt       DateTime        @default(now())
+  strictMode      Boolean          @default(false)
+  createdAt       DateTime         @default(now())
 
-  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  document  Document         @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  bookmarks AnswerBookmark[]
 
   @@index([documentId, createdAt])
 }
@@ -111,6 +135,127 @@ model CompareExchange {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   documentA Document @relation("CompareDocA", fields: [documentAId], references: [id], onDelete: Cascade)
   documentB Document @relation("CompareDocB", fields: [documentBId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model DocumentNote {
+  id         String   @id @default(cuid())
+  documentId String
+  content    String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([documentId, createdAt])
+}
+
+model AnswerBookmark {
+  id         String   @id @default(cuid())
+  userId     String
+  documentId String
+  messageId  String
+  label      String?
+  createdAt  DateTime @default(now())
+
+  user     User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Document    @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  message  ChatMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, messageId])
+  @@index([userId, createdAt])
+}
+
+model PlaybookRun {
+  id          String   @id @default(cuid())
+  userId      String
+  documentId  String
+  playbookKey String
+  title       String
+  results     Json
+  summary     String?
+  createdAt   DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([documentId, createdAt])
+}
+
+model EvidencePack {
+  id         String   @id @default(cuid())
+  userId     String
+  documentId String
+  title      String
+  payload    Json
+  createdAt  DateTime @default(now())
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model Collection {
+  id          String               @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  user        User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documents   CollectionDocument[]
+
+  @@index([userId, createdAt])
+}
+
+model CollectionDocument {
+  id           String     @id @default(cuid())
+  collectionId String
+  documentId   String
+  createdAt    DateTime   @default(now())
+  collection   Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  document     Document   @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, documentId])
+}
+
+model CustomPlaybook {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  description String?
+  questions   Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model ActivityEvent {
+  id         String    @id @default(cuid())
+  userId     String
+  documentId String?
+  type       String
+  summary    String
+  meta       Json?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  document   Document? @relation(fields: [documentId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+}
+
+model SavedSearch {
+  id        String   @id @default(cuid())
+  userId    String
+  query     String
+  mode      String   @default("semantic")
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
 }
