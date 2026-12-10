@@ -9,7 +9,7 @@
 | Database | `documind` |
 | App role | `documind` / password `documind_dev` |
 | `DATABASE_URL` | `postgresql://documind:documind_dev@127.0.0.1:5432/documind?schema=public` |
-| Schema | `sqlScripts/` → `"SchemaVersion"` (baseline **1–2**); Prisma Client from `schema.prisma` |
+| Schema | `sqlScripts/` → `"SchemaVersion"` (baseline **1–4**); Prisma Client from `schema.prisma` |
 
 If Postgres was stopped: `sudo systemctl start postgresql`
 
@@ -50,6 +50,7 @@ Then edit **`server/.env`**:
 2. Set `OPENROUTER_API_KEY` in `server/.env`  
 3. Optionally change `OPENROUTER_CHAT_MODEL` / `OPENROUTER_EMBEDDING_MODEL`  
 4. Change `JWT_SECRET` for anything beyond local play  
+5. Optionally tune RAG: `RAG_TOP_K`, `RAG_MAX_DISTANCE` (strict gate), `RAG_STRICT_DEFAULT`
 
 Do not rename or delete `.env.example`. Do not commit `.env`.
 

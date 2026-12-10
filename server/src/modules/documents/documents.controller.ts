@@ -36,3 +36,17 @@ export async function remove(req: Request, res: Response) {
   await documentsService.deleteDocument(req.user!.id, req.params.id);
   res.json({ success: true, message: "Document deleted" });
 }
+
+export async function retry(req: Request, res: Response) {
+  const document = await documentsService.retryDocument(req.user!.id, req.params.id);
+  res.json({
+    success: true,
+    data: { document },
+    message: "Re-indexing started.",
+  });
+}
+
+export async function regenerateInsights(req: Request, res: Response) {
+  const document = await documentsService.regenerateInsights(req.user!.id, req.params.id);
+  res.json({ success: true, data: { document } });
+}

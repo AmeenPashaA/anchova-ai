@@ -42,7 +42,7 @@ export function LandingPage() {
             className="mb-5 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-tide-700"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            Intelligent document Q&A
+            Private document intelligence
           </motion.p>
 
           <motion.div
@@ -131,20 +131,58 @@ export function LandingPage() {
         </motion.div>
       </section>
 
+      <section id="why" className="relative z-10 border-t border-ink-800/10 py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <h2 className="font-display text-3xl font-700 text-ink-950 sm:text-4xl">
+            Why not just ChatGPT or Grok?
+          </h2>
+          <p className="mt-3 max-w-3xl text-sm leading-relaxed text-ink-700/75 sm:text-base">
+            General assistants are great at open-world chat. They are weak when the answer must
+            come from <span className="font-semibold text-ink-900">your</span> contract, handbook,
+            or policy — with proof. DocuMind is built for that job.
+          </p>
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            {[
+              {
+                title: "Grounded to your files",
+                body: "Retrieval over your PDF chunks (pgvector). Strict mode refuses weak matches instead of inventing clauses.",
+              },
+              {
+                title: "Citations + confidence",
+                body: "Every answer can show source excerpts, relevance scores, and an explainable confidence badge.",
+              },
+              {
+                title: "Structured document radar",
+                body: "Auto-extract parties, deadlines, obligations, and risks — the questions ops/legal ask first.",
+              },
+              {
+                title: "Compare two policies",
+                body: "Ask one question across two private PDFs and see agreements vs differences with labeled evidence.",
+              },
+            ].map((item) => (
+              <div key={item.title} className="space-y-2 border-l-2 border-tide-400/50 pl-4">
+                <h3 className="font-display text-xl font-700 text-ink-950">{item.title}</h3>
+                <p className="text-sm leading-relaxed text-ink-700/75">{item.body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section id="how" className="relative z-10 border-t border-ink-800/10 bg-white/40 py-16 backdrop-blur">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:grid-cols-3 sm:px-6">
           {[
             {
               title: "Ingest",
-              body: "PDFs are extracted, cleaned, and chunked for retrieval.",
+              body: "PDFs are extracted, chunked, embedded, and summarized with structured insights.",
             },
             {
               title: "Retrieve",
-              body: "pgvector finds the most relevant passages for your question.",
+              body: "pgvector similarity search with a distance gate so weak hits don’t become “facts”.",
             },
             {
               title: "Answer",
-              body: "OpenRouter-powered LLM responds with inline source citations.",
+              body: "Streaming RAG with citations, confidence, feedback, and optional two-doc compare.",
             },
           ].map((item, i) => (
             <motion.div

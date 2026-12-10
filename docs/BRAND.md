@@ -17,8 +17,11 @@ Do not hardcode hex colors in feature components — use Tailwind `ink` / `tide`
 | **Name** | DocuMind |
 | **Product** | DocuMind AI |
 | **Tagline** | Ask your documents. |
-| **Promise** | Upload a PDF → get answers with source citations |
+| **Promise** | Private RAG — grounded answers, evidence, structured insights, policy compare |
+| **Why us** | ChatGPT/Grok excel at open-world chat; DocuMind is for *your* PDFs with proof and refusals |
 | **Tone** | Calm, precise, intelligent — editorial tech, not neon AI cliché |
+
+Landing must answer “why not ChatGPT?” in the first scroll (see `#why` on the marketing page).
 
 Avoid: purple gradients, generic robot icons, glassmorphism overload, dark-mode-only defaults.
 

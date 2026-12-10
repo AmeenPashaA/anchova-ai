@@ -4,7 +4,7 @@ Guidance for AI coding agents working in this repository.
 
 ## Project purpose
 
-Portfolio-grade **Full Stack + RAG** app: upload PDFs, ask questions in natural language, get answers with source citations via OpenRouter + pgvector.
+Portfolio-grade **Full Stack + RAG** app: private PDF intelligence with grounded answers, citations, confidence, structured insights, and two-document compare — differentiated from open-world ChatGPT/Grok chat.
 
 ## Stack (locked)
 
@@ -34,15 +34,18 @@ Portfolio-grade **Full Stack + RAG** app: upload PDFs, ask questions in natural 
 7. Prefer meaningful names over comments; comment only non-obvious RAG/vector logic.
 8. **Schema changes:** add `sqlScripts/NNNNN.sql` (next = `MAX(version)+1`), update `server/prisma/schema.prisma` in the same change, apply with `npm run db:apply`. Never ad-hoc `ALTER` on servers. See `docs/SQL-Schema-Changes.md`.
 9. **Brand:** use `client/src/brand` (`tokens.ts`, `<BrandTokens />`, `<DocuMindLogo />`). No hardcoded hex in features. See `docs/BRAND.md`.
+10. **Docs sync:** when behavior/API/schema changes, update `docs/` + README + Swagger annotations in the same change.
 
 ## RAG pipeline (do not break)
 
 1. Upload PDF → store file → extract text (`pdf-parse`)
 2. Chunk → embed via OpenRouter embeddings model
 3. Persist chunks + vectors in PostgreSQL (`vector` column)
-4. Question → embed → cosine similarity (`<=>`) scoped to document
-5. Top-k chunks → LLM prompt → answer + citations
-6. Persist chat messages
+4. Generate summary + structured insights (parties / deadlines / obligations / risks)
+5. Question → embed → cosine similarity (`<=>`) scoped to document
+6. **Grounding gate** (`RAG_MAX_DISTANCE`); Strict mode refuses weak hits
+7. Top-k chunks → LLM prompt → answer + citations + confidence + retrievalMeta
+8. Persist chat messages (or CompareExchange for A/B)
 
 ## Environment
 
@@ -50,6 +53,7 @@ Portfolio-grade **Full Stack + RAG** app: upload PDFs, ask questions in natural 
 - `JWT_SECRET` — strong random string
 - `OPENROUTER_API_KEY` — required for embeddings + chat
 - `OPENROUTER_CHAT_MODEL` / `OPENROUTER_EMBEDDING_MODEL` — defaults in `.env.example`
+- `RAG_TOP_K` / `RAG_MAX_DISTANCE` / `RAG_STRICT_DEFAULT` — retrieval quality knobs
 
 ## Commands
 
@@ -65,4 +69,4 @@ npm run dev
 
 ## Out of scope (unless asked)
 
-Multi-file chat, admin RBAC, realtime collab, analytics, mobile app, payments.
+Multi-file shared chat threads, admin RBAC, realtime collab, analytics, mobile app, payments.

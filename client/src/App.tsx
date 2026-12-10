@@ -6,6 +6,7 @@ import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { LibraryPage } from "./pages/LibraryPage";
 import { ChatPage } from "./pages/ChatPage";
+import { ComparePage } from "./pages/ComparePage";
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
       >
         <Route index element={<LibraryPage />} />
         <Route path="documents/:id" element={<ChatPage />} />
+        <Route path="compare" element={<ComparePage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

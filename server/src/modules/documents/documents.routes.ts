@@ -32,26 +32,33 @@ router.get("/", asyncHandler(documentsController.list));
  */
 router.post("/", uploadPdf, asyncHandler(documentsController.upload));
 
-/**
- * @openapi
- * /api/documents/{id}:
- *   get:
- *     tags: [Documents]
- *     summary: Get document
- *     security:
- *       - bearerAuth: []
- */
 router.get("/:id", validate(documentIdSchema), asyncHandler(documentsController.getById));
+router.delete("/:id", validate(documentIdSchema), asyncHandler(documentsController.remove));
 
 /**
  * @openapi
- * /api/documents/{id}:
- *   delete:
+ * /api/documents/{id}/retry:
+ *   post:
  *     tags: [Documents]
- *     summary: Delete document
+ *     summary: Re-index a failed or ready document
  *     security:
  *       - bearerAuth: []
  */
-router.delete("/:id", validate(documentIdSchema), asyncHandler(documentsController.remove));
+router.post("/:id/retry", validate(documentIdSchema), asyncHandler(documentsController.retry));
+
+/**
+ * @openapi
+ * /api/documents/{id}/insights:
+ *   post:
+ *     tags: [Documents]
+ *     summary: Regenerate summary and suggested questions
+ *     security:
+ *       - bearerAuth: []
+ */
+router.post(
+  "/:id/insights",
+  validate(documentIdSchema),
+  asyncHandler(documentsController.regenerateInsights),
+);
 
 export default router;

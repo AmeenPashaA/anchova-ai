@@ -7,6 +7,23 @@ import { extractPdfText } from "../../services/pdf.service.js";
 import { splitText } from "../../services/chunking.service.js";
 import { embedTexts } from "../../services/embedding.service.js";
 import { storeChunkEmbeddings } from "../../services/vector.service.js";
+import { generateDocumentInsights } from "../../services/insights.service.js";
+
+const documentSelect = {
+  id: true,
+  title: true,
+  originalName: true,
+  fileSize: true,
+  pageCount: true,
+  status: true,
+  errorMessage: true,
+  summary: true,
+  suggestedQuestions: true,
+  structuredInsights: true,
+  createdAt: true,
+  updatedAt: true,
+  _count: { select: { chunks: true, messages: true } },
+} as const;
 
 async function assertOwnedDocument(documentId: string, userId: string) {
   const doc = await prisma.document.findFirst({ where: { id: documentId, userId } });
@@ -21,18 +38,7 @@ export async function listDocuments(userId: string) {
     return await prisma.document.findMany({
       where: { userId },
       orderBy: { createdAt: "desc" },
-      select: {
-        id: true,
-        title: true,
-        originalName: true,
-        fileSize: true,
-        pageCount: true,
-        status: true,
-        errorMessage: true,
-        createdAt: true,
-        updatedAt: true,
-        _count: { select: { chunks: true, messages: true } },
-      },
+      select: documentSelect,
     });
   } catch (err) {
     if (err instanceof AppError) throw err;
@@ -45,18 +51,7 @@ export async function getDocument(userId: string, documentId: string) {
   try {
     const doc = await prisma.document.findFirst({
       where: { id: documentId, userId },
-      select: {
-        id: true,
-        title: true,
-        originalName: true,
-        fileSize: true,
-        pageCount: true,
-        status: true,
-        errorMessage: true,
-        createdAt: true,
-        updatedAt: true,
-        _count: { select: { chunks: true, messages: true } },
-      },
+      select: documentSelect,
     });
     if (!doc) throw new AppError("Document not found", 404);
     return doc;
@@ -100,6 +95,54 @@ export async function createDocument(input: {
   }
 }
 
+export async function retryDocument(userId: string, documentId: string) {
+  const doc = await assertOwnedDocument(documentId, userId);
+  if (doc.status === "PROCESSING") {
+    throw new AppError("Document is already being processed", 409);
+  }
+
+  await prisma.document.update({
+    where: { id: documentId },
+    data: {
+      status: "PROCESSING",
+      errorMessage: null,
+      summary: null,
+      suggestedQuestions: undefined,
+      structuredInsights: undefined,
+    },
+  });
+
+  void processDocument(documentId).catch((err) => {
+    console.error(`Failed reprocessing document ${documentId}`, err);
+  });
+
+  return getDocument(userId, documentId);
+}
+
+export async function regenerateInsights(userId: string, documentId: string) {
+  const doc = await assertOwnedDocument(documentId, userId);
+  if (doc.status !== "READY") {
+    throw new AppError("Document must be ready before regenerating insights", 409);
+  }
+
+  try {
+    const insights = await generateDocumentInsights(documentId, doc.title);
+    await prisma.document.update({
+      where: { id: documentId },
+      data: {
+        summary: insights.summary,
+        suggestedQuestions: insights.suggestedQuestions,
+        structuredInsights: insights.structuredInsights,
+      },
+    });
+    return getDocument(userId, documentId);
+  } catch (err) {
+    if (err instanceof AppError) throw err;
+    console.error("regenerateInsights failed", err);
+    throw new AppError("Unable to regenerate insights", 502);
+  }
+}
+
 export async function processDocument(documentId: string) {
   const doc = await prisma.document.findUnique({ where: { id: documentId } });
   if (!doc) return;
@@ -107,6 +150,11 @@ export async function processDocument(documentId: string) {
   const filePath = path.join(uploadAbsolutePath, doc.fileName);
 
   try {
+    await prisma.document.update({
+      where: { id: documentId },
+      data: { status: "PROCESSING", errorMessage: null },
+    });
+
     const { text, pageCount } = await extractPdfText(filePath);
     if (!text.trim()) {
       throw new Error("No extractable text found in PDF (it may be scanned/image-only).");
@@ -141,12 +189,35 @@ export async function processDocument(documentId: string) {
       })),
     );
 
+    let summary: string | null = null;
+    let suggestedQuestions: string[] | undefined;
+    let structuredInsights: object | undefined;
+
+    try {
+      const insights = await generateDocumentInsights(documentId, doc.title);
+      summary = insights.summary;
+      suggestedQuestions = insights.suggestedQuestions;
+      structuredInsights = insights.structuredInsights;
+    } catch (insightErr) {
+      console.error(`Insights generation failed for ${documentId}`, insightErr);
+      summary = "Document indexed successfully. Summary could not be generated yet.";
+      suggestedQuestions = [
+        "What are the main topics covered?",
+        "Are there any important dates or deadlines?",
+        "What should I pay attention to first?",
+      ];
+      structuredInsights = { parties: [], deadlines: [], obligations: [], risks: [] };
+    }
+
     await prisma.document.update({
       where: { id: documentId },
       data: {
         status: "READY",
         pageCount,
         errorMessage: null,
+        summary,
+        suggestedQuestions,
+        structuredInsights,
       },
     });
   } catch (error) {

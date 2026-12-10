@@ -20,33 +20,44 @@ enum MessageRole {
   assistant
 }
 
+enum AnswerFeedback {
+  helpful
+  not_helpful
+}
+
 model User {
-  id           String     @id @default(cuid())
-  email        String     @unique
+  id           String            @id @default(cuid())
+  email        String            @unique
   name         String
   passwordHash String
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
   documents    Document[]
+  compares     CompareExchange[]
 }
 
 model Document {
-  id           String         @id @default(cuid())
-  userId       String
-  title        String
-  originalName String
-  fileName     String
-  mimeType     String         @default("application/pdf")
-  fileSize     Int
-  pageCount    Int?
-  status       DocumentStatus @default(PROCESSING)
-  errorMessage String?
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  id                  String         @id @default(cuid())
+  userId              String
+  title               String
+  originalName        String
+  fileName            String
+  mimeType            String         @default("application/pdf")
+  fileSize            Int
+  pageCount           Int?
+  status              DocumentStatus @default(PROCESSING)
+  errorMessage        String?
+  summary             String?
+  suggestedQuestions  Json?
+  structuredInsights  Json?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
 
-  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  chunks   DocumentChunk[]
-  messages ChatMessage[]
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chunks    DocumentChunk[]
+  messages  ChatMessage[]
+  comparesA CompareExchange[] @relation("CompareDocA")
+  comparesB CompareExchange[] @relation("CompareDocB")
 
   @@index([userId, createdAt])
 }
@@ -67,14 +78,39 @@ model DocumentChunk {
 }
 
 model ChatMessage {
-  id         String      @id @default(cuid())
-  documentId String
-  role       MessageRole
-  content    String
-  citations  Json?
-  createdAt  DateTime    @default(now())
+  id              String          @id @default(cuid())
+  documentId      String
+  role            MessageRole
+  content         String
+  citations       Json?
+  feedback        AnswerFeedback?
+  confidenceScore Float?
+  grounded        Boolean?
+  retrievalMeta   Json?
+  strictMode      Boolean         @default(false)
+  createdAt       DateTime        @default(now())
 
   document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
 
   @@index([documentId, createdAt])
+}
+
+model CompareExchange {
+  id              String   @id @default(cuid())
+  userId          String
+  documentAId     String
+  documentBId     String
+  question        String
+  answer          String
+  citations       Json?
+  confidenceScore Float?
+  grounded        Boolean?
+  retrievalMeta   Json?
+  createdAt       DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documentA Document @relation("CompareDocA", fields: [documentAId], references: [id], onDelete: Cascade)
+  documentB Document @relation("CompareDocB", fields: [documentBId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }

@@ -6,11 +6,22 @@ export const chatSchema = z.object({
   }),
   body: z.object({
     question: z.string().trim().min(3).max(2000),
+    strictMode: z.boolean().optional(),
   }),
 });
 
 export const chatHistorySchema = z.object({
   params: z.object({
     id: z.string().cuid(),
+  }),
+});
+
+export const feedbackSchema = z.object({
+  params: z.object({
+    id: z.string().cuid(),
+    messageId: z.string().cuid(),
+  }),
+  body: z.object({
+    feedback: z.enum(["helpful", "not_helpful"]),
   }),
 });

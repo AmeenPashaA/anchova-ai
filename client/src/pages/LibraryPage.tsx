@@ -1,13 +1,23 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { FileUp, Trash2, MessageSquareText, Loader2 } from "lucide-react";
+import {
+  FileUp,
+  Trash2,
+  MessageSquareText,
+  Loader2,
+  RefreshCw,
+  Search,
+  GitCompareArrows,
+} from "lucide-react";
 import api, { type DocumentItem } from "../lib/api";
 import { Button } from "../components/ui/Button";
 import { Spinner } from "../components/ui/Spinner";
 import { ErrorBanner } from "../components/ui/ErrorBanner";
 import { cn } from "../lib/cn";
 import { getErrorMessage } from "../lib/errors";
+
+type StatusFilter = "ALL" | DocumentItem["status"];
 
 function formatBytes(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -26,6 +36,9 @@ export function LibraryPage() {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const [query, setQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
+  const [retryingId, setRetryingId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -57,6 +70,19 @@ export function LibraryPage() {
     }, 2500);
     return () => window.clearInterval(id);
   }, [documents, load]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return documents.filter((doc) => {
+      if (statusFilter !== "ALL" && doc.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        doc.title.toLowerCase().includes(q) ||
+        doc.originalName.toLowerCase().includes(q) ||
+        (doc.summary || "").toLowerCase().includes(q)
+      );
+    });
+  }, [documents, query, statusFilter]);
 
   async function onUpload(file: File | undefined) {
     if (!file) return;
@@ -93,16 +119,36 @@ export function LibraryPage() {
     }
   }
 
+  async function onRetry(id: string) {
+    setRetryingId(id);
+    setError("");
+    try {
+      await api.post(`/documents/${id}/retry`);
+      await load();
+    } catch (err) {
+      setError(getErrorMessage(err, "Retry failed"));
+    } finally {
+      setRetryingId(null);
+    }
+  }
+
   return (
     <div className="space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="font-display text-4xl font-700 tracking-tight text-ink-950">Library</h1>
           <p className="mt-2 max-w-xl text-sm text-ink-700/75">
-            Upload PDFs to index them with embeddings, then open a chat with cited answers.
+            Index private PDFs → structured insights → grounded streaming Q&A with confidence.
+            Compare two policies when you need agreements vs differences.
           </p>
         </div>
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/app/compare">
+            <Button variant="ghost">
+              <GitCompareArrows className="h-4 w-4" />
+              Compare
+            </Button>
+          </Link>
           <input
             ref={inputRef}
             type="file"
@@ -118,6 +164,37 @@ export function LibraryPage() {
       </div>
 
       <ErrorBanner message={error} onDismiss={() => setError("")} />
+
+      {documents.length > 0 ? (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <label className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-700/40" />
+            <input
+              className="input-field pl-10"
+              placeholder="Search titles or summaries…"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </label>
+          <div className="flex flex-wrap gap-2">
+            {(["ALL", "READY", "PROCESSING", "FAILED"] as StatusFilter[]).map((status) => (
+              <button
+                key={status}
+                type="button"
+                onClick={() => setStatusFilter(status)}
+                className={cn(
+                  "rounded-xl px-3 py-2 text-xs font-semibold uppercase tracking-wider transition",
+                  statusFilter === status
+                    ? "bg-ink-900 text-foam-50"
+                    : "border border-ink-800/10 bg-white/70 text-ink-700 hover:border-tide-500/30",
+                )}
+              >
+                {status === "ALL" ? "All" : status.toLowerCase()}
+              </button>
+            ))}
+          </div>
+        </div>
+      ) : null}
 
       {loading ? (
         <div className="grid place-items-center py-24">
@@ -135,9 +212,13 @@ export function LibraryPage() {
             <p className="mt-1 text-sm text-ink-700/65">Max 15MB · text-based PDFs work best</p>
           </div>
         </button>
+      ) : filtered.length === 0 ? (
+        <div className="surface px-6 py-12 text-center text-sm text-ink-700/70">
+          No documents match your search or filter.
+        </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          {documents.map((doc, i) => (
+          {filtered.map((doc, i) => (
             <motion.article
               key={doc.id}
               initial={{ opacity: 0, y: 10 }}
@@ -152,6 +233,7 @@ export function LibraryPage() {
                     {formatBytes(doc.fileSize)}
                     {doc.pageCount ? ` · ${doc.pageCount} pages` : ""}
                     {doc._count ? ` · ${doc._count.chunks} chunks` : ""}
+                    {doc._count ? ` · ${doc._count.messages} messages` : ""}
                   </p>
                 </div>
                 <span
@@ -164,8 +246,12 @@ export function LibraryPage() {
                 </span>
               </div>
 
+              {doc.summary ? (
+                <p className="mt-3 line-clamp-3 text-xs leading-relaxed text-ink-700/75">{doc.summary}</p>
+              ) : null}
+
               {doc.status === "FAILED" && doc.errorMessage ? (
-                <p className="mt-3 text-xs text-red-600">{doc.errorMessage}</p>
+                <p className="mt-3 text-xs text-danger">{doc.errorMessage}</p>
               ) : null}
 
               <div className="mt-6 flex items-center gap-2">
@@ -179,8 +265,21 @@ export function LibraryPage() {
                   <MessageSquareText className="h-4 w-4" />
                   Open chat
                 </Link>
+                {doc.status === "FAILED" || doc.status === "READY" ? (
+                  <Button
+                    variant="ghost"
+                    onClick={() => void onRetry(doc.id)}
+                    disabled={retryingId === doc.id}
+                    aria-label="Re-index"
+                    title="Re-index document"
+                  >
+                    <RefreshCw
+                      className={cn("h-4 w-4 text-tide-700", retryingId === doc.id && "animate-spin")}
+                    />
+                  </Button>
+                ) : null}
                 <Button variant="ghost" onClick={() => void onDelete(doc.id)} aria-label="Delete">
-                  <Trash2 className="h-4 w-4 text-red-600" />
+                  <Trash2 className="h-4 w-4 text-danger" />
                 </Button>
               </div>
             </motion.article>

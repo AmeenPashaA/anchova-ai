@@ -59,10 +59,20 @@ Historical Prisma migration files under `server/prisma/migrations/` document the
 - `npx prisma generate` — regenerate Client after `schema.prisma` edits  
 - Do **not** rely on `prisma migrate deploy` for ongoing deploys  
 
+## Applied baseline (this repo)
+
+| Version | Script | Notes |
+|---------|--------|-------|
+| 1 | `00001.sql` | SchemaVersion bootstrap |
+| 2 | `00002.sql` | Core app tables + pgvector |
+| 3 | `00003.sql` | Summary / suggestions / feedback |
+| 4 | `00004.sql` | Confidence, retrievalMeta, structuredInsights, CompareExchange |
+
 ## Checklist before merge / push
 
 - [ ] Script number = `MAX(version)+1` with no gaps on disk  
 - [ ] `CheckSchemaVersion(N)` + version `INSERT` present  
 - [ ] `schema.prisma` updated if needed  
 - [ ] App code compatible with the new schema  
+- [ ] Docs (`docs/`, README) updated if API/behavior changed  
 - [ ] `npm run db:apply` succeeded on a test DB  

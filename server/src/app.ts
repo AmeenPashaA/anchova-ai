@@ -7,6 +7,7 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import documentsRoutes from "./modules/documents/documents.routes.js";
 import chatRoutes from "./modules/chat/chat.routes.js";
+import compareRoutes from "./modules/compare/compare.routes.js";
 import healthRoutes from "./modules/health/health.routes.js";
 
 export function createApp() {
@@ -34,6 +35,7 @@ export function createApp() {
   app.use("/api/auth", authRoutes);
   app.use("/api/documents", documentsRoutes);
   app.use("/api/documents", chatRoutes);
+  app.use("/api/compare", compareRoutes);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -8,7 +8,7 @@ export const swaggerSpec = swaggerJsdoc({
       title: "DocuMind AI API",
       version: "1.0.0",
       description:
-        "Intelligent document Q&A API — JWT auth, PDF upload, RAG chat with citations via OpenRouter + pgvector.",
+        "Private document RAG API — JWT auth, PDF ingest, grounded streaming Q&A with citations/confidence, structured insights, and two-document compare via OpenRouter + pgvector.",
     },
     servers: [{ url: `http://localhost:${env.PORT}`, description: "Local" }],
     components: {

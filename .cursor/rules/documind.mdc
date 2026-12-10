@@ -12,4 +12,4 @@ alwaysApply: true
 - Schema: numbered `sqlScripts/` + `"SchemaVersion"`; apply with `npm run db:apply`. Keep `schema.prisma` in the same change. No ad-hoc server ALTERs.
 - Never commit `.env`, credentials, or files under `uploads/`.
 - UI brand: use `client/src/brand` (`tokens.ts`, `<BrandTokens />`, `<DocuMindLogo />`). No hardcoded hex in features. See `docs/BRAND.md`.
-- When changing API behavior, update Swagger and `docs/` in the same change.
+- When changing API/schema/behavior, update Swagger, `docs/`, and README in the same change (keep positioning vs ChatGPT/Grok accurate).

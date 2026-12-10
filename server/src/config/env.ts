@@ -22,6 +22,12 @@ const envSchema = z.object({
   CHUNK_SIZE: z.coerce.number().default(1000),
   CHUNK_OVERLAP: z.coerce.number().default(200),
   RAG_TOP_K: z.coerce.number().default(5),
+  /** Cosine distance ceiling (pgvector <=>). Higher = less similar. */
+  RAG_MAX_DISTANCE: z.coerce.number().default(0.55),
+  RAG_STRICT_DEFAULT: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
 });
 
 const parsed = envSchema.safeParse(process.env);
